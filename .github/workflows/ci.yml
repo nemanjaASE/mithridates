@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: The contract from CONTRIBUTING.md
         run: uv run --no-project --python "$OLDEST_PYTHON" --with pyyaml python scripts/check_repo.py
       - name: Lint the repository's own scripts
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
       # Tested the way a contributor uses it: one demo of each kind, generated into this
       # checkout, must follow the contract, lint and build before a line of attack is written.
       - name: Generate two demos
@@ -103,7 +103,7 @@ jobs:
         demo: ${{ fromJSON(needs.demos.outputs.list) }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: demos/${{ matrix.demo }}/uv.lock
