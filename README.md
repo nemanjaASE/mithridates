@@ -239,6 +239,7 @@ diff between them stays small.
 | --- | --- |
 | [`docs/`](docs/README.md) | attack write-ups, glossary, and an overview of the applied guidelines |
 | [`docs/writeups/`](docs/writeups/) | the write-ups, one per demo |
+| [Slides](https://nemanjaase.github.io/mithridates/) | the slides of each demo, as PDFs, to open in a browser or present |
 | [`docs/templates/`](docs/templates/) | the templates for a new demo: [`writeup.md`](docs/templates/writeup.md) · [`demo-readme.md`](docs/templates/demo-readme.md) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | how to add a demo, and the code of conduct for contributors |
 | [`LICENSE`](LICENSE) · [`CITATION.cff`](CITATION.cff) | the MIT license, and how to cite the lab in teaching or research |
