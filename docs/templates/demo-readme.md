@@ -95,7 +95,7 @@ a line of source belongs in the write-up, next to the analysis that needs it.
 - A directory tree, or a description of the layers — both drift away from the code within
   a week.
 - A diagram narrated in prose.
-- Attack classification (OWASP Top 10, CWE, CVSS, CIA). That belongs in `docs/writeups/NN-*.md`; this file
+- Attack classification (OWASP Top 10, CWE, CIA). That belongs in `docs/writeups/NN-*.md`; this file
   answers "how do I run it and what should I try".
 - A change history. That is what `git log` is for.
 - Anything already in the root README. Link to it instead.

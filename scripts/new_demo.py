@@ -1,17 +1,25 @@
 """Create a new demo that runs, and passes the repository checks, before the attack is written.
 
     python scripts/new_demo.py <topic> --title "<Attack name>" [--mitigated] [--postgres] [--port N]
+    python scripts/new_demo.py <topic> --title "<Attack name>" --script [--mitigated]
 
-Copies `scripts/demo_template/` to `demos/<topic>-demo/`, starts its write-up in
+Copies a template to `demos/<topic>-demo/`, starts its write-up in
 `docs/writeups/NN-<slug>.md`, draws placeholder C4 figures, locks the dependencies with uv,
 and lists the demo in `docker-compose.yml`, `README.md` and `docs/README.md`.
+
+Two templates, one per verify mode:
+
+- `scripts/demo_template/`, the default: a web demo with an HTTP API on a port, verified
+  by a Bruno collection (`verify: bruno`).
+- `scripts/demo_template_script/`, with `--script`: a network or protocol attack. A target
+  and an attacker container on an internal network with no published port, a fixed stack
+  in `compose.safe.yaml`, and `verify.sh` (`verify: script`).
 
 The second variant is `safe`, or `mitigated` with `--mitigated`: `safe` when the defense
 removes the cause, `mitigated` when it only limits the damage.
 
-What is left is marked `TODO(attack)`: the vulnerable and the safe implementation, the
-payloads in `bruno/02-attack` and `bruno/03-defense`, and the text of the README and the
-write-up. `scripts/check_repo.py` fails while any marker is left.
+What is left is marked `TODO(attack)`: the attack, the fix, the README and the write-up.
+`scripts/check_repo.py` fails while any marker is left.
 
 `python scripts/remove_demo.py <topic>` undoes all of it.
 """
@@ -28,12 +36,13 @@ from terminal import Terminal
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = Path(__file__).resolve().parent / "demo_template"
+SCRIPT_TEMPLATE = Path(__file__).resolve().parent / "demo_template_script"
 FIGURES = ROOT / ".claude" / "skills" / "house-style-figures" / "new_figures.py"
 
 TOPIC = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 MARKER = re.compile(r"^(?:#|<!--)\s*\[(/?)([a-z-]+)\]\s*(?:-->)?$")
 ONE_LINE_DOC = re.compile(r'(""".+)\n[ \t]*"""')
-TEXT_SUFFIXES = {".py", ".md", ".yml", ".yaml", ".toml", ".example", ""}
+TEXT_SUFFIXES = {".py", ".md", ".yml", ".yaml", ".toml", ".example", ".sh", ""}
 POSTGRES_ONLY = {"app/seed.py", "app/infrastructure/database.py", "app/infrastructure/seed.py"}
 SKIP = ("__pycache__", ".ruff_cache", ".mypy_cache")
 PORT = re.compile(r"127\.0\.0\.1:(\d+):")
@@ -99,12 +108,12 @@ def next_port() -> int:
     return max(ports, default=8000) + 1
 
 
-def copy_template(target: Path, values: dict[str, str], postgres: bool) -> int:
-    """Copies the template to `target`, rendering every text file, and returns the file count."""
+def copy_template(template: Path, target: Path, values: dict[str, str], postgres: bool) -> int:
+    """Copies `template` to `target`, rendering every text file, and returns the file count."""
     flags = {"postgres"} if postgres else {"no-postgres"}
     count = 0
-    for source in sorted(TEMPLATE.rglob("*")):
-        rel = source.relative_to(TEMPLATE).as_posix()
+    for source in sorted(template.rglob("*")):
+        rel = source.relative_to(template).as_posix()
         if source.is_dir() or any(part in rel for part in SKIP) or (rel in POSTGRES_ONLY and not postgres):
             continue
         destination = target / render(rel, values, set(), python=False)
@@ -138,10 +147,12 @@ def count_demos(text: str) -> str:
     return re.sub(r'alt="\d+ demos"', f'alt="{demos} demos"', text)
 
 
-def register(name: str, number: str, slug: str, title: str, port: int) -> None:
+def register(name: str, number: str, slug: str, title: str, port: int | None) -> None:
     """Lists the demo in docker-compose.yml, README.md and docs/README.md.
 
-    `scripts/remove_demo.py` takes it out again: keep the two in step.
+    `port` is None for a `--script` demo, which publishes none; the *your demo* row then
+    keeps the next free port for the demo after it. `scripts/remove_demo.py` takes the demo
+    out again: keep the two in step.
     """
     compose = ROOT / "docker-compose.yml"
     lines = compose.read_text(encoding="utf-8").splitlines()
@@ -151,10 +162,11 @@ def register(name: str, number: str, slug: str, title: str, port: int) -> None:
 
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
-    row = (f"| {number} | [**{name}**](demos/{name}/README.md) | `:{port}` "
+    shown = f"`:{port}`" if port else "none"
+    row = (f"| {number} | [**{name}**](demos/{name}/README.md) | {shown} "
            "| <!-- TODO(attack): the attack, in one line --> "
            "| <!-- TODO(attack): the fix or mitigation, in one line --> |")
-    following = your_demo_row(f"{int(number) + 1:02d}", port + 1)
+    following = your_demo_row(f"{int(number) + 1:02d}", port + 1 if port else next_port())
     text, found = YOUR_DEMO_ROW.subn(row + "\n" + following, text, count=1)
     if not found:
         text = text.replace("\n\n> **Not every attack", "\n" + row + "\n\n> **Not every attack", 1)
@@ -164,7 +176,7 @@ def register(name: str, number: str, slug: str, title: str, port: int) -> None:
     lines = index.read_text(encoding="utf-8").splitlines()
     last = max(i for i, line in enumerate(lines) if line.startswith("| [") and "writeups/" in line)
     lines.insert(last + 1, f"| [{number}](writeups/{number}-{slug}.md) | **{title}** "
-                           f"| `demos/{name}/` (`:{port}`) "
+                           f"| `demos/{name}/` ({f'`:{port}`' if port else 'no port'}) "
                            f"| [`demos/{name}/README.md`](../demos/{name}/README.md) |")
     index.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
@@ -185,16 +197,22 @@ def main() -> int:
                         help="name the second variant `mitigated`: the defense limits the damage, it does not remove the cause")
     parser.add_argument("--postgres", action="store_true", help="add a PostgreSQL database and a seed job")
     parser.add_argument("--port", type=int, help="the host port; defaults to the next free one")
+    parser.add_argument("--script", action="store_true",
+                        help="a network or protocol attack: an internal network with no port, "
+                             "a fixed stack in compose.safe.yaml, and verify.sh")
     args = parser.parse_args()
 
     if not TOPIC.match(args.topic) or args.topic.endswith("demo"):
         parser.error("the topic is lowercase letters, digits and dashes, without -demo: e.g. xss")
+    if args.script and (args.postgres or args.port):
+        parser.error("--script makes a demo with no published port and no database: "
+                     "leave out --postgres and --port")
     name = f"{args.topic}-demo"
     target = ROOT / "demos" / name
     number = next_number()
     slug = re.sub(r"[^a-z0-9]+", "-", args.title.lower()).strip("-")
     writeup = ROOT / "docs" / "writeups" / f"{number}-{slug}.md"
-    port = args.port or next_port()
+    port = None if args.script else args.port or next_port()
     if target.exists() or writeup.exists():
         parser.error(f"{target.relative_to(ROOT)} or {writeup.relative_to(ROOT)} already exists")
 
@@ -207,15 +225,18 @@ def main() -> int:
     dot = ui.glyph["dot"]
     ui.banner(note="Deliberately vulnerable code: keep every demo on 127.0.0.1.")
     ui.line(f"  {ui.paint('New demo', bold=True)}  {name}")
-    for key, value in (("write-up", f"{number} {dot} {args.title}"),
-                       ("port", f"127.0.0.1:{port}"),
-                       ("variants", f"vulnerable {dot} {second}"),
-                       ("database", "PostgreSQL" if args.postgres else "none")):
+    rows = [("write-up", f"{number} {dot} {args.title}"),
+            ("port", f"127.0.0.1:{port}" if port else "none, an internal network"),
+            ("variants", f"vulnerable {dot} {second}")]
+    rows.append(("verify", "verify.sh") if args.script else
+                ("database", "PostgreSQL" if args.postgres else "none"))
+    for key, value in rows:
         ui.line(f"    {ui.paint(f'{key:<10}', dim=True)}{value}")
     ui.line()
 
+    template = SCRIPT_TEMPLATE if args.script else TEMPLATE
     with ui.step("Copying the template", "Copied the template") as step:
-        step.done(f"{copy_template(target, values, args.postgres)} files")
+        step.done(f"{copy_template(template, target, values, args.postgres)} files")
     with ui.step("Starting the write-up", "Started the write-up") as step:
         start_writeup(writeup, number, args.title)
         step.done(writeup.relative_to(ROOT).as_posix())
@@ -223,7 +244,7 @@ def main() -> int:
         register(name, number, slug, args.title, port)
         step.done(f"compose file {dot} README {dot} docs index")
     with ui.step("Drawing the C4 figures", "Drew the C4 figures") as step:
-        options = [f"--{option}" for option in ("postgres", "mitigated") if getattr(args, option)]
+        options = [f"--{option}" for option in ("postgres", "mitigated", "script") if getattr(args, option)]
         problem = (run([sys.executable, str(FIGURES), f"demos/{name}", *options])
                    or run([sys.executable, f"demos/{name}/docs/diagrams.py"]))
         if problem:
@@ -250,9 +271,13 @@ def main() -> int:
         inside = path.startswith(prefix)
         ui.line("    " + (ui.paint(prefix, dim=True) + path[len(prefix):] if inside else path))
     ui.line()
-    ui.line(f"  {ui.paint('Run it', bold=True)}")
-    ui.line(f"    cd demos/{name} && docker compose up --build")
-    ui.line(f"    {ui.paint(ui.glyph['arrow'], dim=True)} http://127.0.0.1:{port}/docs")
+    if args.script:
+        ui.line(f"  {ui.paint('Verify it', bold=True)}")
+        ui.line(f"    cd demos/{name} && bash verify.sh")
+    else:
+        ui.line(f"  {ui.paint('Run it', bold=True)}")
+        ui.line(f"    cd demos/{name} && docker compose up --build")
+        ui.line(f"    {ui.paint(ui.glyph['arrow'], dim=True)} http://127.0.0.1:{port}/docs")
     ui.line()
     ui.line(f"  {ui.paint('Undo it', bold=True)}")
     ui.line(f"    python scripts/remove_demo.py {args.topic}")

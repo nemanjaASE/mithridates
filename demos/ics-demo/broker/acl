@@ -1,0 +1,19 @@
+# Least privilege: each client may touch only the topics its role needs.
+
+# The plant publishes its state and listens for commands.
+user simulator_user
+topic write ibis/water_filtration/system/#
+topic write ibis/water_filtration/water/#
+topic write ibis/water_filtration/components/#
+topic read  ibis/water_filtration/commands/#
+
+# The SCADA console issues commands and reads the state back.
+user scada_user
+topic write ibis/water_filtration/commands/#
+topic read  ibis/water_filtration/system/#
+topic read  ibis/water_filtration/water/#
+topic read  ibis/water_filtration/components/#
+
+# The admin account manages the broker; it is not used by the services.
+user admin_user
+topic readwrite ibis/#

@@ -1,6 +1,7 @@
-# Starts each demo and runs its Bruno collection against it: the attack succeeds on the
-# vulnerable route, and the same payload fails on the fixed one. The collections are this
-# repository's verification (CONTRIBUTING.md, "Verification"); here they run on their own.
+# Starts each demo that has a Bruno collection and runs it: the attack succeeds on the
+# vulnerable route, and the same payload fails on the fixed one. A `verify: script` demo has
+# no collection, so it is skipped here; its verify.sh runs locally (CONTRIBUTING.md,
+# "Verification"). The collections are the web demos' verification; here they run on their own.
 #
 # A demo runs on every pull request, unless its compose.yaml sets
 # `x-mithridates.bruno-in-ci: on-change`. Then it runs when a change touches it, every
@@ -13,7 +14,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 4 * * 1"   # Mondays, 04:17 UTC: every demo, the slow ones too
+    - cron: "17 4 * * 1"   # Mondays, 04:17 UTC: every Bruno demo, the slow ones too
   workflow_dispatch:
 
 permissions:

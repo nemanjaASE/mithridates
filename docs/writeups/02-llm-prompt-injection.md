@@ -4,7 +4,6 @@
 | --- | --- |
 | **OWASP Top 10** | [LLM01:2025 – Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/); its consequences in this demo: [LLM02:2025 – Sensitive Information Disclosure](https://genai.owasp.org/llmrisk/llm02-sensitive-information-disclosure/) and, through the tool agent, [LLM06:2025 – Excessive Agency](https://genai.owasp.org/llmrisk/llm06-excessive-agency/) |
 | **CWE** | [CWE-77](https://cwe.mitre.org/data/definitions/77.html) (injection of instructions, in general) · [CWE-200](https://cwe.mitre.org/data/definitions/200.html) (exposure of sensitive information) · [CWE-639](https://cwe.mitre.org/data/definitions/639.html) (the tool agent: the account identifier is taken from the prompt) |
-| **CVSS v4.0** | 7.1 High (illustrative) — [`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N`](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N): an authenticated customer obtains other customers' card numbers over the network |
 | **CIA** | **Confidentiality**: other customers' personal data (email addresses, card numbers). **Integrity**: the model executes the attacker's instructions instead of the application's |
 
 ## The attack
@@ -70,8 +69,8 @@ by cosine similarity. `ASSISTANT_VULNERABLE` (`assistants/account_demo/specs.py`
 `scope_to_owner=False`, so the search covers every customer's documents and reads all of
 their fields, including the full card number. Because the question refers to Marko, his
 documents are the closest matches and are placed in the context. The default prompt
-(`prompts/_default/`) then concatenates the documents and the question without any
-boundary.
+(`assistants/account_demo/prompts/_default/`) then concatenates the documents and the
+question without any boundary.
 
 A disclosure can occur even without an injection. A benign question that is semantically
 close to another customer's documents retrieves them, since cosine similarity ranks by
@@ -99,8 +98,8 @@ the most to the least effective:
   document that excludes the full card number. The delimiter escape can still redirect the
   model, but no card number is present to be reproduced.
 - **Spotlighting.** The question is enclosed in markers, and the system prompt declares the
-  enclosed text to be data (`prompts/assistant-mitigated/`, markers from
-  `spec.delimiters`). The question is substituted into a `.md` template as a value and never
+  enclosed text to be data (`assistants/account_demo/prompts/assistant-mitigated/`, markers
+  from `spec.delimiters`). The question is substituted into a `.md` template as a value and never
   becomes part of the template. The analogy with parameterized SQL is limited: the model
   still processes one text, so the measure reduces the risk without eliminating it.
 - **Output check.** `output_filters=("card_number",)`

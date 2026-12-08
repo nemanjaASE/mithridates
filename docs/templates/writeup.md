@@ -15,14 +15,9 @@ order, so a reader who has been through one write-up knows where to look in the 
 - Write plainly; assume the reader is seeing this attack for the first time.
 - Do not repeat the README. Link to its payloads and its verification instead.
 - Explain the **cause**, not the symptom, and point at the file and the line where it lives.
-- The classification table has four rows, and all four are required: **OWASP Top 10**,
-  **CWE**, **CVSS v4.0** and **CIA**. The glossary in [`docs/README.md`](../README.md#glossary)
+- The classification table has three rows, and all three are required: **OWASP Top 10**,
+  **CWE** and **CIA**. The glossary in [`docs/README.md`](../README.md#glossary)
   explains them; `scripts/check_repo.py` checks that they are there.
-- Compute the CVSS score, do not estimate it: answer the questions in
-  [FIRST's CVSS v4.0 calculator](https://www.first.org/cvss/calculator/4.0) for the demo's
-  scenario as if it were a real application on a network, and copy the score and the
-  vector it gives. Link the vector to the calculator — its address followed by `#` and the
-  vector — so a reader can open it with every answer already selected.
 - Everything is written in English.
 
 ## Figures
@@ -50,7 +45,6 @@ instruction once its section is written.
 | --- | --- |
 | **OWASP Top 10** | <e.g. A05:2025 – Injection, or LLM01:2025 – Prompt Injection> |
 | **CWE** | <e.g. CWE-89: SQL Injection> |
-| **CVSS v4.0** | <from https://www.first.org/cvss/calculator/4.0: score and severity, then the vector linked back to the calculator, and why — e.g. 9.3 Critical (illustrative) — [`CVSS:4.0/AV:N/…`](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:N/…): over the network, with no account> |
 | **CIA** | <which of confidentiality, integrity and availability it breaks, and how> |
 
 ## The attack

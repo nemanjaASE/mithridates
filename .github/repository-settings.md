@@ -26,8 +26,10 @@ the check guards a title nobody sees in `git log`.
   - [ ] `Demo generator` — `scripts/new_demo.py` still produces a demo that passes, and
         `scripts/remove_demo.py` still undoes it
         ([`ci.yml`](workflows/ci.yml))
-  - [ ] `Bruno` — every demo starts and its Bruno collection passes. One check for all
-        demos, so a new demo needs nothing added here ([`bruno.yml`](workflows/bruno.yml))
+  - [ ] `Bruno` — every demo with a Bruno collection starts and its collection passes. One
+        check for all of them, so a new demo needs nothing added here. A `verify: script`
+        demo has no Bruno collection; its `verify.sh` runs locally, not in CI
+        ([`bruno.yml`](workflows/bruno.yml))
   - [ ] `Lint <demo>` and `Build <demo>` for every demo. These are named per demo, so a
         new demo's two checks are added here when its pull request is merged.
 - [ ] **Block force pushes** and **Restrict deletions:** on (the ruleset's defaults).

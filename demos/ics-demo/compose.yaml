@@ -1,0 +1,76 @@
+# ics-demo — the VULNERABLE stack (plaintext MQTT, no ACL). For the lab only, on an
+# internal network with no port published to the host. Reproduces the IBIS water-filtration
+# system closely enough that the same attack works.
+#
+#   docker compose up -d --build                 # broker, plant, scada console
+#   docker compose exec ics-attacker /recon/run-attack.sh
+#
+# The safe stack (TLS + ACL) is in compose.safe.yaml.
+
+x-mithridates:
+  verify: script   # a network attack: proven by attacker/scripts, not an HTTP collection
+
+x-sim-image: &sim-image
+  image: mithridates/ics-demo:local
+  build: .
+  restart: unless-stopped
+  networks: [plant]
+
+services:
+  ics-broker:
+    image: eclipse-mosquitto:2.0
+    user: "1883:1883"
+    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.conf"]
+    volumes:
+      - ./broker/vulnerable/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker/passwd:/mosquitto/config/passwd:ro
+    networks: [plant]
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-t", "health", "-m", "1",
+             "-u", "admin_user", "-P", "secure_admin_2024!"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  ics-plant:
+    <<: *sim-image
+    command: ["python", "-m", "app.plant"]
+    environment:
+      MQTT_BROKER: ics-broker
+      MQTT_PORT: "1883"
+      MQTT_USERNAME: simulator_user
+      MQTT_PASSWORD: secure_sim_2024!
+      PUBLISH_INTERVAL: "2.0"
+    depends_on:
+      ics-broker:
+        condition: service_healthy
+
+  ics-scada:
+    <<: *sim-image
+    command: ["python", "-m", "app.scada"]
+    environment:
+      MQTT_BROKER: ics-broker
+      MQTT_PORT: "1883"
+      MQTT_USERNAME: scada_user
+      MQTT_PASSWORD: secure_scada_2024!
+    depends_on:
+      ics-broker:
+        condition: service_healthy
+
+  ics-attacker:
+    build: ./attacker
+    cap_add: [NET_ADMIN, NET_RAW]   # raw sockets for sniffing and ARP spoofing
+    tty: true
+    stdin_open: true
+    restart: "no"
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./attacker/output:/recon/output
+    networks: [plant]
+    depends_on:
+      ics-broker:
+        condition: service_healthy
+
+networks:
+  plant:
+    internal: true   # the whole stack is sealed off from the host and the internet

@@ -1,0 +1,50 @@
+# __NAME__: the VULNERABLE stack. For the lab only: every network is internal and no
+# port is published to the host.
+#
+#   bash verify.sh                       # the attack against both stacks, then a verdict
+#   docker compose up --build --detach   # or start this stack by hand
+#   docker compose exec __TOPIC__-attacker bash /attack/run-attack.sh
+#
+# The fixed stack is compose.safe.yaml. The two files differ only in the lines that fix
+# the flaw.
+
+x-mithridates:
+  verify: script   # a network attack: proven by verify.sh, not by an HTTP collection
+
+x-hardening: &hardening
+  read_only: true            # the container's root filesystem is read-only
+  cap_drop: [ALL]            # no Linux capabilities
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp
+
+services:
+  __TOPIC__-target:
+    image: mithridates/__NAME__:local
+    build: .
+    <<: *hardening
+    environment:
+      # TODO(attack): the setting that makes this stack vulnerable; compose.safe.yaml has the fixed one.
+      VARIANT: vulnerable
+    networks: [lab]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9000), 2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  __TOPIC__-attacker:
+    build: ./attacker
+    # TODO(attack): only the capabilities the attack needs, e.g. NET_RAW to sniff, NET_ADMIN to spoof.
+    cap_add: [NET_RAW]
+    command: ["sleep", "infinity"]
+    restart: "no"
+    networks: [lab]
+    depends_on:
+      __TOPIC__-target:
+        condition: service_healthy
+
+networks:
+  lab:
+    internal: true   # the whole stack is sealed off from the host and the internet

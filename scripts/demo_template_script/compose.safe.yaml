@@ -1,0 +1,42 @@
+# __NAME__: the FIXED stack (__safe__). The same as compose.yaml except for the lines that
+# fix the flaw; verify.sh runs the same attack against both.
+#
+#   docker compose -f compose.safe.yaml up --build --detach
+#   docker compose -f compose.safe.yaml exec __TOPIC__-attacker bash /attack/run-attack.sh
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp
+
+services:
+  __TOPIC__-target:
+    image: mithridates/__NAME__:local
+    build: .
+    <<: *hardening
+    environment:
+      # TODO(attack): the fixed setting; compose.yaml has the vulnerable one.
+      VARIANT: __safe__
+    networks: [lab]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 9000), 2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  __TOPIC__-attacker:
+    build: ./attacker
+    cap_add: [NET_RAW]
+    command: ["sleep", "infinity"]
+    restart: "no"
+    networks: [lab]
+    depends_on:
+      __TOPIC__-target:
+        condition: service_healthy
+
+networks:
+  lab:
+    internal: true

@@ -4,9 +4,9 @@
 
 Writes docs/assets/banner.svg. Change it here and re-run; do not edit the SVG by hand.
 
-The banner shows the idea every demo is built on: the same request goes to two routes that
-differ by one line, and they answer differently. It cycles through one scene per demo;
-adding a demo means adding an entry to `SCENES`.
+The banner shows the idea every demo is built on: the same attack is run against a
+vulnerable and a fixed version, and they end differently. It cycles through one scene per
+demo; adding a demo means adding an entry to `SCENES`.
 
 The animation is SMIL inside the file, so it also runs when GitHub shows the SVG as an
 image. The first scene is the static state: without animation, or with
@@ -31,7 +31,7 @@ SAFE = "#3fb950"
 ACCENT = "#6cb6ff"
 
 W, H = 1000, 330
-CYCLE = "14s"       # the whole loop; each scene gets an equal share of it
+CYCLE = "21s"       # the whole loop; each scene gets an equal share of it, 7 s
 MONO_W = 0.6        # advance width of a mono character, as a fraction of its size
 
 CARD_X, CARD_Y, CARD_W, CARD_H = 24, 70, 330, 190     # the request
@@ -64,6 +64,19 @@ SCENES = [
              "3 owners", "another customer's card, disclosed"),
             ("mitigated", SAFE, "retrieve(query, owner_id=sub)",
              "1 owner", "hijacked, with nothing to take"),
+        ],
+    },
+    {
+        "label": "03 · unencrypted MQTT",
+        "route": "mosquitto_pub -u scada_user",
+        "field": "topic:",
+        "payload": "…/commands/valve/inlet",
+        "extra": "-m 1   (password sniffed)",
+        "routes": [
+            ("vulnerable", VULN, "1883: plaintext, no ACL",
+             "opened", "a sniffed password drives the plant"),
+            ("safe", SAFE, "8883: TLS 1.3 + ACL",
+             "refused", "nothing to sniff; the ACL blocks it"),
         ],
     },
 ]
@@ -119,9 +132,15 @@ def scene(i, data):
         g.append(f'<animate attributeName="opacity" dur="{CYCLE}" repeatCount="indefinite"'
                  f' values="1;1;0;0;1" keyTimes="0;{SPAN - 0.04:.4f};{SPAN:.4f};0.97;1"/>')
     else:
+        # SMIL drops an animation whose keyTimes do not end at 1, so a scene that ends before
+        # the cycle does holds at 0 until then.
+        end = (i + 1) * SPAN
+        values, times = "0;0;1;1;0", f"{end - 0.04:.4f};1"
+        if end < 0.999:
+            values, times = "0;0;1;1;0;0", f"{end - 0.04:.4f};{end:.4f};1"
         g.append(f'<animate attributeName="opacity" dur="{CYCLE}" repeatCount="indefinite"'
-                 f' values="0;0;1;1;0" keyTimes="0;{i * SPAN - 0.03:.4f};{i * SPAN + 0.01:.4f};'
-                 f'{(i + 1) * SPAN - 0.04:.4f};{(i + 1) * SPAN:.4f}"/>')
+                 f' values="{values}" keyTimes="0;{i * SPAN - 0.03:.4f};{i * SPAN + 0.01:.4f};'
+                 f'{times}"/>')
 
     # ---- the request, typed in ---------------------------------------------
     x, y = CARD_X + 22, CARD_Y
@@ -178,7 +197,7 @@ def build():
     a = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}"'
         f' height="{H}" role="img" aria-label="Mithridates: for each demo, the same'
-        f' request goes to two routes that differ by one line, with two different'
+        f' attack is run against a vulnerable and a fixed version, with two different'
         f' outcomes">',
         '<defs>'
         f'<marker id="ar" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="7"'
