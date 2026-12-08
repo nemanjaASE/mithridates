@@ -17,8 +17,6 @@ dev = [
 target-version = "py314"
 line-length = 120
 src = ["."]
-# docs/slides/ generates the presentation: long inline SVG string literals, not app code.
-extend-exclude = ["docs/slides"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
