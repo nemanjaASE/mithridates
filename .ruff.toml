@@ -5,9 +5,9 @@ line-length = 100
 # The scripts run on the host, on whatever Python a contributor has: py311 is the oldest
 # they support, and ruff flags any syntax newer than that.
 target-version = "py311"
-# The demo template is not code until scripts/new_demo.py renders it; the demo it
+# The demo templates are not code until scripts/new_demo.py renders them; the demo it
 # renders is linted with its own settings.
-extend-exclude = ["scripts/demo_template"]
+extend-exclude = ["scripts/demo_template", "scripts/demo_template_script"]
 
 [lint]
 select = ["E", "F", "I", "N", "UP", "B", "C4"]

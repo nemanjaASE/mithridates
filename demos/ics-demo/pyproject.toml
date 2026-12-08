@@ -1,0 +1,31 @@
+[project]
+name = "ics-demo"
+version = "0.1.0"
+description = "IBIS-style MQTT water-filtration plant and SCADA console for the sniffing demo"
+requires-python = ">=3.14"
+dependencies = [
+    "paho-mqtt>=2.1,<3",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14",
+    "mypy>=1.14",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+src = ["."]
+# docs/slides/ generates the presentation: long inline SVG string literals, not app code.
+extend-exclude = ["docs/slides"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true

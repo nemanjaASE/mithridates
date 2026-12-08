@@ -1,15 +1,17 @@
-# Repository root — joins every demo service through `include`.
-# Each service has its own compose file (demos/sqli-demo/compose.yaml, demos/promptinj-demo/compose.yaml)
-# and runs on its own; this file only assembles them. That is how the project grows:
-# a new service = a new folder with its own compose.yaml + one line in `include`.
+# Repository root — joins every demo through `include`.
+# Each demo has its own compose file (see the `include` list below) and runs on its own;
+# this file only assembles them. That is how the project grows: a new demo = a new folder
+# with its own compose.yaml + one line in `include`.
 #
-#   docker compose up --build                  # every service
+#   docker compose up --build                  # every demo
 #   docker compose up --build sqli-demo        # just one (+ its dependencies)
 #   docker compose down                        # stop everything
 #
-# On its own, per service:
+# On its own, per demo:
 #   cd demos/sqli-demo && docker compose up --build
-#   cd demos/promptinj-demo && docker compose up --build
+#
+# Note: `up --build` with no demo named builds all of them, ics-demo's Kali attacker image
+# among them, which is a large download. Name a demo to build only that one.
 
 # A fixed project name: the containers are mithridates-<service>-1 whatever the folder
 # the repository was cloned into is called.
@@ -18,3 +20,4 @@ name: mithridates
 include:
   - demos/sqli-demo/compose.yaml
   - demos/promptinj-demo/compose.yaml
+  - demos/ics-demo/compose.yaml

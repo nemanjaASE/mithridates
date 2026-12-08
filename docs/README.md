@@ -21,6 +21,7 @@ what the demo leaves out.
 |---|--------|----------------------------|----------------|
 | [01](writeups/01-sql-injection.md) | **SQL injection** on a login endpoint | `demos/sqli-demo/` (`:8001`) | [`demos/sqli-demo/README.md`](../demos/sqli-demo/README.md) |
 | [02](writeups/02-llm-prompt-injection.md) | **LLM prompt injection** on a customer-account assistant | `demos/promptinj-demo/` (`:8002`) | [`demos/promptinj-demo/README.md`](../demos/promptinj-demo/README.md) |
+| [03](writeups/03-unencrypted-mqtt.md) | **Sniffing an unencrypted SCADA network** | `demos/ics-demo/` (no port) | [`demos/ics-demo/README.md`](../demos/ics-demo/README.md) |
 
 This list grows: one write-up per demo, added in the same pull request as the demo itself.
 
@@ -31,7 +32,7 @@ demo.
 
 ## How to read the write-ups
 
-Every write-up opens with a classification table — OWASP Top 10, CWE, CVSS and CIA,
+Every write-up opens with a classification table — OWASP Top 10, CWE and CIA,
 explained in the [glossary](#glossary) — and then has the same four sections:
 **The attack**, **Why it works**, **The fix** and **What this demo does not cover**.
 Running the demo, the payloads one by one and the verification are in the demo's README,
@@ -39,7 +40,7 @@ so the write-up does not repeat them.
 
 ## Glossary
 
-The four terms in the classification table every write-up opens with:
+The three terms in the classification table every write-up opens with:
 
 - **OWASP Top 10** — a periodically refreshed list of the ten most common or most serious
   categories of web application vulnerability, published by OWASP (the Open Worldwide
@@ -50,11 +51,6 @@ The four terms in the classification table every write-up opens with:
 - **CWE** (Common Weakness Enumeration) — a catalogue of *types* of software weakness,
   maintained by MITRE. Each type has a number, e.g. **CWE-89** is "SQL Injection". Where
   the OWASP Top 10 groups things into broad categories, CWE names the specific mistake.
-- **CVSS** (Common Vulnerability Scoring System) — the standard for scoring the severity of
-  a vulnerability on a 0–10 scale (Low/Medium/High/Critical). The current version is
-  **4.0**; the score is computed from a vector such as `AV:N/AC:L/…`, which says how the
-  attack is carried out and what it reaches. The scores in this documentation are
-  *illustrative* — they depend on context.
 - **CIA** — the three security properties an attack can break: **Confidentiality** (data
   is seen only by those allowed to see it), **Integrity** (data and actions are what they
   should be) and **Availability** (the system works when it is needed).

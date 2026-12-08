@@ -19,8 +19,8 @@ Title: type(scope): description, as in CONTRIBUTING.md. The scope is optional.
 
 - [ ] `docker compose up --build <topic>-demo` works from a clean checkout, and
       `docker compose down` leaves nothing behind
-- [ ] The attack works on the vulnerable route and fails on the fixed one, with the same
-      payload, and the Bruno collection shows both
+- [ ] The attack works on the vulnerable variant and fails on the fixed one, and the demo's
+      verification shows both: the Bruno collection, or `verify.sh` for a network attack
 - [ ] The write-up says whether this attack has a real **fix** or only **mitigations**, and
       what the demo deliberately does not cover
 - [ ] No secret has a default value in code; nothing is published to the host but the

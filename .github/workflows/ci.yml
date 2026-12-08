@@ -42,12 +42,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.3.3
-      # Tested the way a contributor uses it: one demo of each kind, generated into this
-      # checkout, must follow the contract, lint and build before a line of attack is written.
-      - name: Generate two demos
+      # Tested the way a contributor uses it: a plain web demo, one with a database, and a
+      # network demo (--script), generated into this checkout, must follow the contract, lint
+      # and build before a line of attack is written.
+      - name: Generate three demos
         run: |
           uv run --no-project --python "$OLDEST_PYTHON" python scripts/new_demo.py gen-plain --title "Generator check"
           uv run --no-project --python "$OLDEST_PYTHON" python scripts/new_demo.py gen-db --title "Generator database check" --mitigated --postgres
+          uv run --no-project --python "$OLDEST_PYTHON" python scripts/new_demo.py gen-net --title "Generator network check" --script
       - name: The generated demos follow the contract
         run: uv run --no-project --with pyyaml python scripts/check_repo.py --allow-todo
       - name: The TODO(attack) markers are caught
@@ -58,13 +60,14 @@ jobs:
           fi
       - name: Ruff
         run: |
-          for demo in gen-plain-demo gen-db-demo; do
+          for demo in gen-plain-demo gen-db-demo gen-net-demo; do
             (cd "demos/$demo" && uv run --frozen ruff check .)
           done
+      # compose build: it also builds the network demo's attacker image.
       - name: The images build
         run: |
-          for demo in gen-plain-demo gen-db-demo; do
-            docker build --tag "mithridates/$demo:ci" "demos/$demo"
+          for demo in gen-plain-demo gen-db-demo gen-net-demo; do
+            docker compose -f "demos/$demo/compose.yaml" build
           done
       # The undo, in the harder order, the older demo first: what is left must be the checkout
       # exactly as it was, so the generator and the undo cannot drift apart.
@@ -72,6 +75,7 @@ jobs:
         run: |
           uv run --no-project --python "$OLDEST_PYTHON" python scripts/remove_demo.py gen-plain --yes
           uv run --no-project --python "$OLDEST_PYTHON" python scripts/remove_demo.py gen-db --yes
+          uv run --no-project --python "$OLDEST_PYTHON" python scripts/remove_demo.py gen-net --yes
           if [ -n "$(git status --porcelain)" ]; then
             git status --short
             echo "::error::remove_demo.py did not leave the checkout as it was."
@@ -132,7 +136,9 @@ jobs:
           docker compose -f "demos/$DEMO/compose.yaml" config --quiet
         env:
           DEMO: ${{ matrix.demo }}
-      - name: The image builds
-        run: docker build --tag "mithridates/$DEMO:ci" "demos/$DEMO"
+      # compose build, not docker build: it builds every service with a `build:`, so a demo
+      # with more than one image — ics-demo's Kali attacker beside the main image — is covered.
+      - name: The images build
+        run: docker compose -f "demos/$DEMO/compose.yaml" build
         env:
           DEMO: ${{ matrix.demo }}

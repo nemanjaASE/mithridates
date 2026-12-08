@@ -24,13 +24,21 @@ from bruno_plan import BRUNO_IN_CI, EVERY_PR
 from terminal import GREEN, RED, Terminal
 
 ROOT = Path(__file__).resolve().parent.parent
-# `demo_template` is not a document until scripts/new_demo.py renders it.
+# The two demo templates are not documents until scripts/new_demo.py renders them.
 PRUNE = {".git", ".venv", "venv", "__pycache__", "node_modules", ".ruff_cache", ".mypy_cache",
-         "demo_template"}
+         "demo_template", "demo_template_script"}
 
 # The folders every Bruno collection has, whatever the demo is about. `02-` and `03-` are
 # named after the demo's own features, so only their number is fixed.
 FIXED_BRUNO = ("00-environments", "01-auth", "04-hardening")
+
+# How a demo proves its attack, declared in compose.yaml as `x-mithridates.verify`.
+# `bruno` (the default) sends HTTP requests from a Bruno collection; `script` runs an
+# attack script that exits non-zero unless the exploit works on the vulnerable stack and
+# fails on the safe one. A web-application flaw is `bruno`; a network or protocol attack,
+# which a request-and-response collection cannot express, is `script`.
+VERIFY_BRUNO, VERIFY_SCRIPT = "bruno", "script"
+VERIFY_MODES = (VERIFY_BRUNO, VERIFY_SCRIPT)
 
 # docs/templates/demo-readme.md: the headings every service README carries, in this order. A demo
 # may add its own sections in between — `## The database` is one — but not drop these.
@@ -40,7 +48,7 @@ README_SECTIONS = ("What this service does", "Technology", "Running it",
                    "Troubleshooting")
 
 # docs/templates/writeup.md: the classification table every write-up opens with.
-WRITEUP_ROWS = ("OWASP Top 10", "CWE", "CVSS v4.0", "CIA")
+WRITEUP_ROWS = ("OWASP Top 10", "CWE", "CIA")
 
 # The C4 model is the one requirement on figures: every README shows these four levels,
 # in this order, each with a figure. How the figures look is up to the demo.
@@ -154,26 +162,68 @@ def environment(service: dict) -> dict[str, str]:
     return {str(k): str(v) for k, v in env.items()}
 
 
-def check_demo(demo: Path, report: Report) -> list[tuple[str, str]]:
-    """Everything a single demo folder has to provide. Returns its published ports."""
-    name = demo.name
-    for required in ("compose.yaml", "Dockerfile", "README.md", "bruno/opencollection.yml"):
-        report.check(name, (demo / required).exists(), f"missing {required}")
+def demo_verify(demo: Path) -> str:
+    """The demo's `x-mithridates.verify`, defaulting to Bruno."""
+    compose = demo / "compose.yaml"
+    meta = load_yaml(compose).get("x-mithridates") if compose.exists() else None
+    return meta.get("verify", VERIFY_BRUNO) if isinstance(meta, dict) else VERIFY_BRUNO
 
+
+def check_bruno_layout(demo: Path, report: Report) -> None:
+    """A `verify: bruno` demo ships the collection and the folders every one of them has."""
+    name = demo.name
+    report.check(name, (demo / "bruno" / "opencollection.yml").exists(),
+                 "missing bruno/opencollection.yml")
     for folder in FIXED_BRUNO:
         report.check(name, (demo / "bruno" / folder).is_dir(), f"missing bruno/{folder}/")
     for number in ("02", "03"):
         found = list((demo / "bruno").glob(f"{number}-*")) if (demo / "bruno").is_dir() else []
         report.check(name, found, f"missing a bruno/{number}-… folder (the attack and its defense)")
 
+
+def check_script_layout(demo: Path, report: Report) -> None:
+    """A `verify: script` demo ships a safe stack, a verify script, and a sealed network."""
+    name = demo.name
+    report.check(name, (demo / "compose.safe.yaml").exists(),
+                 "missing compose.safe.yaml (the fixed stack verify.sh compares against)")
+    report.check(name, (demo / "verify.sh").exists(),
+                 "missing verify.sh (proves the attack works on compose.yaml and fails on compose.safe.yaml)")
+    # Sealed off: a network attack lab publishes nothing to the host, so every network is
+    # internal and no service maps a port. That is this kind's equivalent of 127.0.0.1-only.
+    for compose_name in ("compose.yaml", "compose.safe.yaml"):
+        compose = demo / compose_name
+        if not compose.exists():
+            continue
+        config = load_yaml(compose)
+        nets = config.get("networks") or {}
+        report.check(name, bool(nets) and all((n or {}).get("internal") is True for n in nets.values()),
+                     f"{compose_name}: every network must be `internal: true` for a verify: script demo")
+        for service, body in (config.get("services") or {}).items():
+            report.check(name, not published_ports(body or {}),
+                         f"{compose_name}: {service} publishes a port — a verify: script demo is sealed off")
+
+
+def check_demo(demo: Path, report: Report) -> list[tuple[str, str]]:
+    """Everything a single demo folder has to provide. Returns its published ports."""
+    name = demo.name
+    verify = demo_verify(demo)
+    for required in ("compose.yaml", "Dockerfile", "README.md"):
+        report.check(name, (demo / required).exists(), f"missing {required}")
+
+    if verify == VERIFY_SCRIPT:
+        check_script_layout(demo, report)
+    else:
+        check_bruno_layout(demo, report)
+
     check_env_example(demo, report)
 
     ports: list[tuple[str, str]] = []
     if (demo / "compose.yaml").exists():
         compose = load_yaml(demo / "compose.yaml")
-        check_bruno_in_ci(name, compose.get("x-mithridates"), report)
+        check_mithridates(name, compose.get("x-mithridates"), verify, report)
         services = compose.get("services", {})
-        report.check(name, name in services, f"compose.yaml has no service named {name}")
+        if verify == VERIFY_BRUNO:
+            report.check(name, name in services, f"compose.yaml has no service named {name}")
         for service, body in services.items():
             body = body or {}
             for host_ip, host_port in published_ports(body):
@@ -190,7 +240,9 @@ def check_demo(demo: Path, report: Report) -> list[tuple[str, str]]:
                 url = str(environment(body).get("PUBLIC_URL", ""))
                 report.check(name, not url or url.rstrip("/").endswith(f":{host_port}"),
                              f"{service}: PUBLIC_URL {url} does not use the published port {host_port}")
-            if "build" in body:
+            # A verify: script demo needs an unhardened attacker box (raw sockets), so the
+            # hardening contract is for the host-facing web demos; its seal is the check above.
+            if verify == VERIFY_BRUNO and "build" in body:
                 opts = body.get("security_opt") or []
                 report.check(name, body.get("read_only") is True, f"{service} is not read_only")
                 report.check(name, "ALL" in (body.get("cap_drop") or []),
@@ -256,18 +308,26 @@ def check_demo(demo: Path, report: Report) -> list[tuple[str, str]]:
     return ports
 
 
-def check_bruno_in_ci(name: str, meta: object, report: Report) -> None:
-    """`x-mithridates` in compose.yaml: when CI runs the demo's Bruno collection.
+def check_mithridates(name: str, meta: object, verify: str, report: Report) -> None:
+    """`x-mithridates` in compose.yaml: how the demo is verified, and when CI runs it.
 
-    Without it the collection runs on every pull request. `on-change` runs it only when a
-    change touches the demo, and needs a reason a reviewer can weigh: it is the one way a
-    demo's verification runs less often. scripts/bruno_plan.py reads the same field.
+    `verify` picks the mechanism (`bruno` by default, or `script`). For a Bruno demo,
+    `bruno-in-ci: on-change` runs the collection only when a change touches the demo, and
+    needs a reason a reviewer can weigh: it is the one way verification runs less often.
+    scripts/bruno_plan.py reads the same field.
     """
     if meta is None:
         return
     fields = meta if isinstance(meta, dict) else {}
-    report.check(name, isinstance(meta, dict) and set(meta) <= {"bruno-in-ci", "reason"},
-                 "compose.yaml: x-mithridates takes only bruno-in-ci and reason")
+    report.check(name, isinstance(meta, dict) and set(fields) <= {"verify", "bruno-in-ci", "reason"},
+                 "compose.yaml: x-mithridates takes only verify, bruno-in-ci and reason")
+    report.check(name, fields.get("verify", VERIFY_BRUNO) in VERIFY_MODES,
+                 f"compose.yaml: x-mithridates.verify is {fields.get('verify')!r},"
+                 f" not one of {', '.join(VERIFY_MODES)}")
+    if verify == VERIFY_SCRIPT:
+        report.check(name, "bruno-in-ci" not in fields,
+                     "compose.yaml: x-mithridates.bruno-in-ci has no meaning for a verify: script demo")
+        return
     when = fields.get("bruno-in-ci", EVERY_PR)
     report.check(name, when in BRUNO_IN_CI,
                  f"compose.yaml: x-mithridates.bruno-in-ci is {when!r}, not one of {', '.join(BRUNO_IN_CI)}")
@@ -356,7 +416,7 @@ def check_text(report: Report) -> None:
 
 def check_todo(demos: list[Path], report: Report) -> None:
     """No `TODO(attack)` marker is left in a demo, its write-up, or the two indexes."""
-    texts = (".md", ".py", ".yml", ".yaml", ".toml", ".example")
+    texts = (".md", ".py", ".yml", ".yaml", ".toml", ".example", ".sh")
     for demo in demos:
         paths = walk(texts, demo)
         readme = demo / "README.md"

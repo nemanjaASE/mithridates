@@ -2,9 +2,8 @@
 
 | | |
 | --- | --- |
-| **OWASP Top 10** | [A05:2025 – Injection](https://owasp.org/Top10/2025/) (A03 in the 2021 edition) |
+| **OWASP Top 10** | [A05:2025 – Injection](https://top10.owasp.org/2025/A05_2025-Injection/) (A03 in the 2021 edition) |
 | **CWE** | [CWE-89: SQL Injection](https://cwe.mitre.org/data/definitions/89.html) |
-| **CVSS v4.0** | 9.3 Critical (illustrative) — [`CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N): exploitable over the network without authentication |
 | **CIA** | **Confidentiality**: any table readable by the database account, in this case `secrets`, via `UNION`. **Integrity**: authentication as any user, including the administrator |
 
 ## The attack
@@ -21,7 +20,7 @@ Three payloads are demonstrated, each sent as the username to both routes with t
 | Payload | `vulnerable` | `safe` |
 | --- | --- | --- |
 | `admin'--` | `200`, an administrator token | `401` |
-| `' OR '1'='1'--` | `200`, a token for the first user in the table | `401` |
+| `' OR '1'='1'--` | `200`, a token for the first user the query returns | `401` |
 | `' UNION SELECT id, name, value FROM secrets WHERE name = 'flag'--` | `200`, a row of `secrets` in the token: the role is the flag | `401` |
 
 The requests and responses are in the demo's README:
@@ -112,6 +111,6 @@ The following controls limit the impact should another defect occur (defense in 
 
 ## References
 
-- OWASP — [A05:2025 Injection](https://owasp.org/Top10/2025/) · [SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- OWASP — [A05:2025 Injection](https://top10.owasp.org/2025/A05_2025-Injection/) · [SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
 - OWASP — [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) · [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - MITRE — [CWE-89](https://cwe.mitre.org/data/definitions/89.html) · [ATT&CK T1190 – Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190/)

@@ -11,7 +11,8 @@ Instructions for AI coding agents working in this repository. People start with
 - Everything binds to `127.0.0.1`. Never publish a port on `0.0.0.0`, never add real
   credentials or customer data, never add anything useful only for attacking third parties.
 - Everything written into the repository is in English.
-- A new demo starts with `python scripts/new_demo.py <topic> --title "<Attack name>"`;
+- A new demo starts with `python scripts/new_demo.py <topic> --title "<Attack name>"`,
+  plus `--script` for a network or protocol attack (`verify: script`);
   what is left for the author is marked `TODO(attack)`, and `check_repo.py` fails until
   every marker is gone. `python scripts/remove_demo.py <topic>` undoes the generator.
 
@@ -21,9 +22,14 @@ Instructions for AI coding agents working in this repository. People start with
   (`scripts/check_repo.py`), ruff in `scripts/`, `docs/` and every demo the branch
   changes, and the pull request title. The title follows Conventional Commits, with the
   types and scopes in `CONTRIBUTING.md`.
-- The demo's Bruno collection passes against `docker compose up`; CI runs it too
-  (`.github/workflows/bruno.yml`). Where a result is not deterministic, assert on the
-  control, never on a model's wording.
+- The demo's verification passes. How a demo is verified is set in its `compose.yaml` with
+  `x-mithridates.verify`: `bruno` (the default) is a Bruno collection of HTTP requests, run
+  against `docker compose up` by `.github/workflows/bruno.yml` in CI; `script` is a `verify.sh`
+  at the demo root, for a network or protocol attack an HTTP collection cannot express, run
+  locally before a pull request (not in CI, where ARP spoofing on a shared runner is
+  unreliable). Either way it proves the attack works on the vulnerable stack and fails on the
+  fixed one. Where a result is not deterministic, assert on the control, never on a model's
+  wording.
 
 ## Figures
 

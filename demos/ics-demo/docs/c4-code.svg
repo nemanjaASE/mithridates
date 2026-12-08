@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 776" width="1100" height="776" role="img" aria-labelledby="t d">
+<title id="t">Code diagram for the broker configuration</title><desc id="d">One broker, two configs. Everything else is identical; the difference is the listener the broker opens and the checks it loads.</desc>
+<defs><marker id="to" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#161616" stroke-width="1.4"/></marker><marker id="to-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#161616" stroke-width="1.4"/></marker><marker id="to-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#A2191F" stroke-width="1.4"/></marker><marker id="to-safe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#0E6027" stroke-width="1.4"/></marker></defs>
+<rect width="1100" height="776" fill="#FFFFFF"/>
+<text x="56" y="96" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="34" font-weight="700" xml:space="preserve" textLength="683.88" lengthAdjust="spacingAndGlyphs">Code diagram for the broker configuration</text>
+<polyline points="56,132 1044,132" fill="none" stroke="#C6C6C6" stroke-width="1"/>
+<rect x="372" y="196" width="356" height="115" fill="#FFFFFF" stroke="#161616" stroke-width="3" class="frame frame-system"/>
+<text x="388" y="234" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="151.66" lengthAdjust="spacingAndGlyphs">mosquitto.conf</text>
+<text x="388" y="259" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="146.86" lengthAdjust="spacingAndGlyphs">[Eclipse Mosquitto]</text>
+<text x="388" y="283" fill="#262626" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="18.5" font-weight="400" xml:space="preserve" textLength="274.73" lengthAdjust="spacingAndGlyphs">listener ... / acl_file ...</text>
+<rect x="56" y="381" width="420" height="91" fill="#FFF1F1" stroke="#A2191F" stroke-width="3" class="frame frame-attack frame-system"/>
+<text x="72" y="419" fill="#A2191F" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="176.23" lengthAdjust="spacingAndGlyphs">broker/vulnerable</text>
+<text x="72" y="444" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="142.99" lengthAdjust="spacingAndGlyphs">[plaintext, no ACL]</text>
+<rect x="624" y="381" width="420" height="91" fill="#DEFBE6" stroke="#0E6027" stroke-width="3" class="frame frame-fix frame-system"/>
+<text x="640" y="419" fill="#0E6027" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="113.21" lengthAdjust="spacingAndGlyphs">broker/safe</text>
+<text x="640" y="444" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="95.81" lengthAdjust="spacingAndGlyphs">[TLS + ACL]</text>
+<polyline points="266,377 266,253 368,253" fill="none" stroke="#161616" stroke-width="2.5" marker-end="url(#to-ink)"/>
+<text x="276" y="357" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="13.36" lengthAdjust="spacingAndGlyphs">is</text>
+<polyline points="834,377 834,253 732,253" fill="none" stroke="#161616" stroke-width="2.5" marker-end="url(#to-ink)"/>
+<text x="844" y="357" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="13.36" lengthAdjust="spacingAndGlyphs">is</text>
+<polyline points="56,512 1044,512" fill="none" stroke="#161616" stroke-width="1"/>
+<text x="56" y="556" fill="#161616" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="94.05" lengthAdjust="spacingAndGlyphs">listener </text>
+<text x="150.05" y="556" fill="#A2191F" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="41.8" lengthAdjust="spacingAndGlyphs">1883</text>
+<text x="191.85000000000002" y="556" fill="#161616" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="261.25" lengthAdjust="spacingAndGlyphs">   plaintext, no acl_file</text>
+<polyline points="150.05,568 191.85000000000002,568" fill="none" stroke="#A2191F" stroke-width="2"/>
+<text x="56" y="608" fill="#161616" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="94.05" lengthAdjust="spacingAndGlyphs">listener </text>
+<text x="150.05" y="608" fill="#0E6027" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="41.8" lengthAdjust="spacingAndGlyphs">8883</text>
+<text x="191.85000000000002" y="608" fill="#161616" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="19" font-weight="400" xml:space="preserve" textLength="229.9" lengthAdjust="spacingAndGlyphs">   + cafile + acl_file</text>
+<polyline points="150.05,620 191.85000000000002,620" fill="none" stroke="#0E6027" stroke-width="2"/>
+<!-- key -->
+<g class="key">
+<rect x="56" y="660" width="28" height="18" fill="#FFFFFF" stroke="#161616" stroke-width="3" class="frame"/>
+<text x="94" y="675" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="82.19" lengthAdjust="spacingAndGlyphs">the system</text>
+<rect x="216.19" y="660" width="28" height="18" fill="#FFF1F1" stroke="#A2191F" stroke-width="3" class="frame"/>
+<text x="254.19" y="675" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="83.16" lengthAdjust="spacingAndGlyphs">attack path</text>
+<rect x="377.35" y="660" width="28" height="18" fill="#DEFBE6" stroke="#0E6027" stroke-width="3" class="frame"/>
+<text x="415.35" y="675" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="45.36" lengthAdjust="spacingAndGlyphs">the fix</text>
+</g>
+<!-- /key -->
+<polyline points="56,718 1044,718" fill="none" stroke="#C6C6C6" stroke-width="1"/>
+<text x="56" y="748" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="700" xml:space="preserve" textLength="18.9" lengthAdjust="spacingAndGlyphs">04</text>
+<text x="96" y="748" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="235.26" lengthAdjust="spacingAndGlyphs">broker/vulnerable/, broker/safe/</text>
+</svg>

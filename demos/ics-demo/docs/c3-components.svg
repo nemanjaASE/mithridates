@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 672" width="1100" height="672" role="img" aria-labelledby="t d">
+<title id="t">Component diagram for the attack on ics-demo</title><desc id="d">A C4 component view: the three scripts in the attacker's box, run in order, that turn a foothold on the network into an open valve.</desc>
+<defs><marker id="to" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#161616" stroke-width="1.4"/></marker><marker id="to-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#161616" stroke-width="1.4"/></marker><marker id="to-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#A2191F" stroke-width="1.4"/></marker><marker id="to-safe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.2 L7.4,4 L0,6.8" fill="none" stroke="#0E6027" stroke-width="1.4"/></marker></defs>
+<rect width="1100" height="672" fill="#FFFFFF"/>
+<text x="56" y="96" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="34" font-weight="700" xml:space="preserve" textLength="763.23" lengthAdjust="spacingAndGlyphs">Component diagram for the attack on ics-demo</text>
+<polyline points="56,132 1044,132" fill="none" stroke="#C6C6C6" stroke-width="1"/>
+<rect x="56" y="210" width="290" height="115" fill="#FFFFFF" stroke="#161616" stroke-width="3" class="frame frame-system"/>
+<text x="72" y="248" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="117.87" lengthAdjust="spacingAndGlyphs">01-recon.sh</text>
+<text x="72" y="273" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="53.5" lengthAdjust="spacingAndGlyphs">[nmap]</text>
+<text x="72" y="297" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="118.25" lengthAdjust="spacingAndGlyphs">find the broker</text>
+<rect x="405" y="210" width="290" height="115" fill="#FFFFFF" stroke="#161616" stroke-width="3" class="frame frame-system"/>
+<text x="421" y="248" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="105.02" lengthAdjust="spacingAndGlyphs">02-sniff.sh</text>
+<text x="421" y="273" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="135.21" lengthAdjust="spacingAndGlyphs">[arpspoof, tshark]</text>
+<text x="421" y="297" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="152.18" lengthAdjust="spacingAndGlyphs">read the password</text>
+<rect x="754" y="210" width="290" height="115" fill="#FFF1F1" stroke="#A2191F" stroke-width="3" class="frame frame-attack frame-system"/>
+<text x="770" y="248" fill="#A2191F" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="208.89" lengthAdjust="spacingAndGlyphs">03-open-the-valve.sh</text>
+<text x="770" y="273" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="124.51" lengthAdjust="spacingAndGlyphs">[mosquitto_pub]</text>
+<text x="770" y="297" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="144.97" lengthAdjust="spacingAndGlyphs">inject a command</text>
+<polyline points="346,267 403,267" fill="none" stroke="#161616" stroke-width="2.5" marker-end="url(#to-ink)"/>
+<polyline points="695,267 752,267" fill="none" stroke="#161616" stroke-width="2.5" marker-end="url(#to-ink)"/>
+<rect x="754" y="425" width="290" height="91" fill="#E0E0E0" stroke="#161616" stroke-width="3" class="frame frame-outside"/>
+<text x="770" y="463" fill="#161616" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="21" font-weight="700" xml:space="preserve" textLength="199.56" lengthAdjust="spacingAndGlyphs">ics-broker, ics-plant</text>
+<text x="770" y="488" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17.5" font-weight="400" xml:space="preserve" textLength="59.31" lengthAdjust="spacingAndGlyphs">[MQTT]</text>
+<polyline points="899,329 899,421" fill="none" stroke="#A2191F" stroke-width="3.5" marker-end="url(#to-accent)"/>
+<text x="913" y="395" fill="#A2191F" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="18.5" font-weight="400" xml:space="preserve" textLength="121.34" lengthAdjust="spacingAndGlyphs">mosquitto_pub</text>
+<!-- key -->
+<g class="key">
+<rect x="56" y="556" width="28" height="18" fill="#FFFFFF" stroke="#161616" stroke-width="3" class="frame"/>
+<text x="94" y="571" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="82.19" lengthAdjust="spacingAndGlyphs">the system</text>
+<rect x="216.19" y="556" width="28" height="18" fill="#E0E0E0" stroke="#161616" stroke-width="3" class="frame"/>
+<text x="254.19" y="571" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="68.03" lengthAdjust="spacingAndGlyphs">outside it</text>
+<rect x="362.22" y="556" width="28" height="18" fill="#FFF1F1" stroke="#A2191F" stroke-width="3" class="frame"/>
+<text x="400.22" y="571" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="83.16" lengthAdjust="spacingAndGlyphs">attack path</text>
+</g>
+<!-- /key -->
+<polyline points="56,614 1044,614" fill="none" stroke="#C6C6C6" stroke-width="1"/>
+<text x="56" y="644" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="700" xml:space="preserve" textLength="18.9" lengthAdjust="spacingAndGlyphs">03</text>
+<text x="96" y="644" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="119.03" lengthAdjust="spacingAndGlyphs">attacker/scripts/</text>
+</svg>

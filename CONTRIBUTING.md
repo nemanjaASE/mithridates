@@ -1,48 +1,73 @@
 # Contributing
 
-What this repository wants most is **more demos**: one attack, shown twice, vulnerable and
-fixed. Improvements to the existing demos are just as welcome: a sharper payload, a
-clearer figure, a defense that is missing a layer.
+Contributions are welcome, and new demos most of all: one attack, implemented twice, as a
+vulnerable and a fixed version.
 
-**Never contributed to an open-source project before?** This page assumes nothing. It walks
-you from the fork to the merged pull request one command at a time, and says what to do
-when something turns red. If you get stuck, open the pull request anyway and ask in it: an
-unfinished draft is a good way to start the conversation.
+**New to open source?** This page explains every step, from forking the repository to the
+merged pull request, and what to do when a check fails. If you get stuck, open the pull
+request anyway and ask your question in it. A draft pull request is a good way to get early
+feedback.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are
 accepted under the [MIT license](LICENSE).
 
 > [!IMPORTANT]
 > **The ground rules in one line:** everything binds to `127.0.0.1`, nothing uses real
-> credentials or real data, and nothing is aimed at someone else's systems.
+> credentials or real data, and nothing targets someone else's systems.
 > [The details](#ground-rules).
 
 | You want to | Start here |
 | --- | --- |
+| Add a demo | [Before you start](#before-you-start), then [step by step](#add-a-demo-step-by-step) |
 | Fix a typo, a sentence or a broken link | [A small fix, straight on GitHub](#a-small-fix-straight-on-github): nothing to install |
-| Improve an existing demo | [Step by step](#your-first-contribution-step-by-step), skipping step 3 |
-| Add a demo | [Step by step](#your-first-contribution-step-by-step), from the top |
 | Report a problem, or propose a demo before building it | [Open an issue](https://github.com/nemanjaASE/mithridates/issues/new/choose) |
-| Find something small to start with | [Issues labelled *good first issue*](https://github.com/nemanjaASE/mithridates/labels/good%20first%20issue) |
+| Find a small task to start with | [Issues labelled *good first issue*](https://github.com/nemanjaASE/mithridates/labels/good%20first%20issue) |
+| Look up a rule, an option or a check | [Reference](#reference) |
 
----
+**Adding a demo at a glance:**
 
-## <img src="docs/assets/icons/play.svg" width="30" height="23" alt="">Your first contribution, step by step
+| | Step | What you do | Done when |
+| :-: | --- | --- | --- |
+| <img src="docs/assets/icons/users.svg" width="30" height="23" alt=""> | [1](#1-fork-and-clone), [2](#2-create-a-branch) | fork and clone the repository, create a branch | you are on `feat/<topic>-demo` |
+| <img src="docs/assets/icons/zap.svg" width="30" height="23" alt=""> | [3](#3-generate-the-demo) | generate the demo | `demos/<topic>-demo/` exists and starts |
+| <img src="docs/assets/icons/target.svg" width="30" height="23" alt=""> | [4](#4-write-the-attack-and-the-fix), [5](#5-run-it-and-try-the-attack) | write the attack and the fix, and try them | the attack works on `vulnerable` and fails on the fixed variant |
+| <img src="docs/assets/icons/layers.svg" width="30" height="23" alt=""> | [6](#6-draw-the-figures), [7](#7-write-the-documentation) | draw the figures, write the README and the write-up | no `TODO(attack)` marker is left |
+| <img src="docs/assets/icons/shield.svg" width="30" height="23" alt=""> | [8](#8-check-it) | run the checks | `python scripts/lab.py check` passes |
+| <img src="docs/assets/icons/pull-request.svg" width="30" height="23" alt=""> | [9](#9-commit-and-push)–[11](#11-after-the-merge) | push, open the pull request, clean up | every check on the pull request is green |
 
-The commands below contain placeholders in angle brackets. Replace each one, brackets
-included, with your own value, and type everything else exactly as it is written:
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
 
-| Placeholder | What to put there | For example |
-| --- | --- | --- |
-| `<you>` | your GitHub username | |
-| `<topic>` | your demo's short name, in lowercase; its folder becomes `demos/<topic>-demo` | `xss`, `ssrf`, `idor` |
-| `<Attack name>` | the attack's full name | `Cross-site scripting` |
-| `<summary>` | what your change does, in a few lowercase words | `reflected XSS on the search page` |
+## <img src="docs/assets/icons/target.svg" width="30" height="23" alt="">Before you start
 
-When you improve an existing demo instead of adding one, `<topic>` is that demo's: `sqli`
-for `demos/sqli-demo`. The screenshots show example runs; yours will name your own demo.
+### What makes a good demo
 
-### 0. What you need
+- **One attack**, with a cause you can point to in a single file.
+- **A defense in one place.** If the defense requires rewriting half the service, choose a
+  smaller feature to attack.
+- **Visible impact.** Show what the attacker gains, not only that something broke. For
+  example, after a SQL injection, show that the attacker is now logged in as the admin, not
+  only that the query returned data.
+- **Runs on a laptop, offline.** No paid services, no accounts to create, no cloud
+  credentials. A demo that needs a model runs it locally, on CPU.
+
+Good candidates: web and API flaws, authentication and session handling, access control,
+file handling, deserialization, SSRF, network and protocol attacks, container and
+supply-chain weaknesses, and attacks on AI applications. If you are not sure, propose the
+idea in an issue first.
+
+### Ground rules
+
+This repository contains deliberately vulnerable code for teaching. Keep it that way:
+
+- Demos are for **local, isolated** use. Bind to `127.0.0.1`, never to `0.0.0.0` on the
+  host.
+- No real credentials, no real customer data, and no payloads that target someone else's
+  systems. Use clearly fictional accounts.
+- Nothing that is only useful for attacking third parties: no scanners aimed at live hosts,
+  no stolen data, and no working exploits for unpatched software in the wild. The subject is
+  the vulnerable code in this repository and how to fix it.
+
+### What you need
 
 | Tool | What it is for | Check that it works |
 | --- | --- | --- |
@@ -53,14 +78,29 @@ for `demos/sqli-demo`. The screenshots show example runs; yours will name your o
 | [Bruno](https://www.usebruno.com/downloads), optional | sending the attack and the defense requests | |
 | A [GitHub account](https://github.com/signup) | your fork and the pull request | |
 
-On Windows, run the commands below in **Git Bash**, which comes with Git, or in PowerShell 7.
-On macOS and Linux, `python` may be called `python3`.
+> [!TIP]
+> On Windows, run the commands below in **Git Bash** (installed with Git) or in PowerShell 7.
+> On macOS and Linux, `python` may be called `python3`.
+
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
+
+## <img src="docs/assets/icons/play.svg" width="30" height="23" alt="">Add a demo, step by step
+
+The commands below contain placeholders in angle brackets. Replace each one, including the
+brackets, with your own value, and type the rest exactly as written:
+
+| Placeholder | What to put there | For example |
+| --- | --- | --- |
+| `<you>` | your GitHub username | |
+| `<topic>` | your demo's short name, in lowercase; its folder becomes `demos/<topic>-demo` | `xss`, `ssrf`, `idor` |
+| `<Attack name>` | the attack's full name | `Cross-site scripting` |
+| `<summary>` | what your change does, in a few lowercase words | `reflected XSS on the search page` |
 
 ### 1. Fork and clone
 
 Click **Fork** at the top of [the repository's page](https://github.com/nemanjaASE/mithridates).
-GitHub makes your own copy, `github.com/<you>/mithridates`, which you are free to change.
-Then download it:
+GitHub creates your own copy, `github.com/<you>/mithridates`, which you can change freely.
+Then clone it:
 
 ```bash
 git clone https://github.com/<you>/mithridates.git
@@ -72,34 +112,26 @@ git remote add upstream https://github.com/nemanjaASE/mithridates.git
 <summary>What a fork, a clone and <code>upstream</code> are</summary>
 
 - A **fork** is your copy of the repository on GitHub. You cannot push to the original, so
-  you push to your fork and ask for the change to be pulled in: that is a *pull request*.
+  you push to your fork and ask for your change to be merged. That request is a *pull
+  request*.
 - A **clone** is a copy of your fork on your own computer, where you do the work.
-- **`upstream`** is a name for the original repository. Your clone already calls your fork
-  `origin`; `upstream` lets it also fetch what others have merged in the meantime.
+- **`upstream`** is the name for the original repository. Your clone already calls your fork
+  `origin`; `upstream` lets you fetch what others have merged in the meantime.
 
 </details>
 
 ### 2. Create a branch
 
-A branch keeps your change apart from `main`, so your fork's `main` stays a copy of the
-original and you can work on more than one thing at a time:
+A branch keeps your change separate from `main`, so your fork's `main` stays a copy of the
+original:
 
 ```bash
 git switch -c feat/<topic>-demo
 ```
 
-| You are | Name the branch |
-| --- | --- |
-| adding a demo | `feat/<topic>-demo` |
-| fixing something | `fix/<what>` |
-| changing documentation | `docs/<what>` |
-
-The name is only for you; nothing checks it.
+The branch name is only for you; no check reads it.
 
 ### 3. Generate the demo
-
-*Only for a new demo.* Check the idea against [what makes a good demo](#what-makes-a-good-demo),
-then:
 
 ```bash
 python scripts/new_demo.py <topic> --title "<Attack name>"
@@ -110,93 +142,51 @@ python scripts/new_demo.py <topic> --title "<Attack name>"
 </p>
 <p align="center"><sub>An example run, for <code>xss</code> with <code>--postgres</code>.</sub></p>
 
-The new demo already builds, runs and passes the checks: what is left is the attack itself.
-`--postgres` adds a database, and `--mitigated` names the second variant for a defense that
-only limits the damage. [All the options](#the-generator-in-detail).
+The new demo already builds, starts and passes the checks. The only thing missing is the
+attack and its fix. Three options change what the generator creates:
 
-To start over, or to drop the idea, `python scripts/remove_demo.py <topic>` undoes the
-generator.
+| Option | Add it when | What it does |
+| --- | --- | --- |
+| `--script` | the attack is on the network or a protocol, not an HTTP request | creates a network demo instead of a web demo: a target and an attacker container on an internal network, and `verify.sh` ([details](#verification)) |
+| `--postgres` | the attack needs a database | adds a PostgreSQL database and a job that fills it with data; web demos only |
+| `--mitigated` | the fix only limits the damage | names the second variant `mitigated` instead of `safe` ([why](#names-and-numbers)) |
 
-### 4. Write the attack and the defense
+Every option is described in [the generator in detail](#the-generator-in-detail).
 
-Every place that waits for you is marked `TODO(attack)`: the generator listed the files.
-To see the exact lines again:
+> [!TIP]
+> To start over, `python scripts/remove_demo.py <topic>` undoes the generator.
+
+### 4. Write the attack and the fix
+
+Every place you need to fill in is marked `TODO(attack)`, and the generator lists the files.
+To list the exact lines again:
 
 ```bash
 git grep -n --untracked "TODO(attack)" -- demos/<topic>-demo docs/writeups README.md
 ```
 
-Fill them in this order, so that each one gives you something to try. The paths are inside
-`demos/<topic>-demo/`:
+Start with the code, in this order. The paths are inside `demos/<topic>-demo/`.
+
+For a web demo:
 
 1. `app/infrastructure/feature/vulnerable.py`: the flaw;
-2. `app/infrastructure/feature/safe.py` (`mitigated.py` with `--mitigated`): the defense,
+2. `app/infrastructure/feature/safe.py` (`mitigated.py` with `--mitigated`): the fix,
    behind the same interface;
-3. `app/api/routers.py`: the route's name;
-4. `bruno/02-attack` and `bruno/03-defense`: the same payload, sent to both variants;
-5. the four C4 figures in `docs/`, [redrawn for your attack](#the-figures): in the house
-   style, by hand or with an AI agent, or in a tool of your choice;
-6. the demo's `README.md`; outside the demo folder, its write-up in `docs/writeups/` and its
-   row in the root `README.md`;
-7. with `--postgres`, the tables, in `app/infrastructure/seed.py`.
+3. `app/api/routers.py`: the route name;
+4. with `--postgres`, the tables in `app/infrastructure/seed.py`;
+5. `bruno/02-attack` and `bruno/03-defense`: the same payload, sent to both variants.
 
-[The contract](#the-contract) lists what every demo has to provide.
+For a network demo (`--script`):
 
-#### The figures
+1. `app/target.py`: the service the attack targets, a placeholder TCP server until you
+   replace it;
+2. `compose.yaml` and `compose.safe.yaml`: the vulnerable and the fixed setting;
+3. `attacker/Dockerfile` and `attacker/scripts/run-attack.sh`: the attack's tools and the
+   attack itself;
+4. `verify.sh`: what proves that the attack worked on one stack and failed on the other.
 
-The README explains the demo at the four levels of the [C4 model](https://c4model.com/),
-one figure each:
-
-| Level | What its figure shows |
-| --- | --- |
-| 1 — context | the system, who uses it, and what it depends on outside itself |
-| 2 — containers | what runs, each part in its own container, and the one port published to the host |
-| 3 — components | the parts one request passes through: the vulnerable path and the defended one |
-| 4 — code | the interface, and the two classes that implement it |
-
-That is the only rule. How you draw the figures is your choice, and there are two ways.
-
-**In the house style**, the look of the existing demos. The generator has already drawn
-the four figures from its own code: `routers.py`, `RunFeatureUseCase`, the `Feature` port
-and its two classes, and the database with `--postgres`. Redraw them for your attack in
-the four functions at the end of `docs/diagrams.py`: `context()`, `containers()`,
-`components()` and `code_level()`. Then draw them again, and check them:
-
-```bash
-python demos/<topic>-demo/docs/diagrams.py
-python .claude/skills/house-style-figures/check_figures.py
-```
-
-The first command writes the four SVGs in `docs/`; open one in a browser to see it. The
-second ends in `all passed` when no label overlaps a line or a box.
-[`figure-kit.svg`](.claude/skills/house-style-figures/figure-kit.svg) shows every part with
-the call that draws it. Leave two things alone: the house-style block at the top of
-`diagrams.py`, which the check compares with the original, and the SVGs themselves, which
-the next run overwrites.
-
-You do not have to write the drawing code yourself. An AI coding agent can do it: describe
-your demo, or point it at your code, and ask it to redraw the figures in the house style.
-The style, its rules and its checks are written down for agents in
-[`.claude/skills/house-style-figures/`](.claude/skills/house-style-figures/SKILL.md):
-Claude Code loads them as a skill, and other agents find them through
-[`AGENTS.md`](AGENTS.md). Review the result as you would your own work: every box should
-exist in your demo, and the red path should be the one the attack really takes.
-
-**In a tool of your choice**, such as [draw.io](https://www.drawio.com/) or
-[Excalidraw](https://excalidraw.com/), in your own style:
-
-1. Delete `docs/diagrams.py`; it draws only the house-style figures.
-2. Export each figure as SVG or PNG into `docs/`, and point the README's four images at
-   them.
-3. Keep the figures editable for the next contributor. In draw.io, save as *Editable
-   Vector Image* (`.drawio.svg`); in Excalidraw, export with *Embed scene* turned on.
-   Either way, one file is both the image and its source.
-4. Give each figure a solid background. GitHub shows the README in a light and a dark
-   theme, and a transparent figure loses its lines in one of them.
-
-Whichever way you choose, keep the four **Level 1** to **Level 4** lead-ins in the README:
-`check_repo.py` finds the levels by them, and fails unless they come in order, each with
-an image.
+The rest of the markers are in the figures and the documentation, steps 6 and 7.
+[The contract](#the-contract) lists everything a demo has to provide.
 
 ### 5. Run it and try the attack
 
@@ -205,24 +195,99 @@ cd demos/<topic>-demo
 docker compose up --build
 ```
 
-When the service is ready, its log says where to open it:
+When the service is ready, its log shows the URL:
 
 <p align="center">
   <img src="docs/assets/terminal/demo-up.png" width="600" alt="docker compose up: the database turns healthy, the seed job exits, and the service logs that the demo is ready at its address">
 </p>
-<p align="center"><sub>An example, for <code>sqli-demo</code>: yours names your demo and its port.</sub></p>
+<p align="center"><sub>An example, for <code>sqli-demo</code>: yours shows your demo and its port.</sub></p>
 
-- **Swagger UI**, at that address, sends requests from the browser.
-- **Bruno**: *Open Collection*, pick `demos/<topic>-demo/bruno`, and run the whole collection.
-  With Node.js installed, the same from the terminal: `cd bruno && npx @usebruno/cli run -r`.
-- **Stop it** with `Ctrl+C`, then `docker compose down`.
+- **Swagger UI**, at that URL, sends requests from the browser.
+- **Bruno**: *Open Collection*, select `demos/<topic>-demo/bruno`, and run the whole
+  collection. With Node.js installed, you can run it from the terminal:
+  `cd bruno && npx @usebruno/cli run -r`.
+- **Stop it** with `Ctrl+C`, then run `docker compose down`.
 
 Change the code, run `docker compose up --build` again, and repeat until the attack works
 on `vulnerable` and fails on the second variant.
 
-### 6. Check it
+A network demo has no URL. Run the attack against both stacks with `bash verify.sh` in the
+demo's folder; it prints `PASS` or `FAIL` for each stack.
 
-One command runs what CI checks, apart from building the images:
+### 6. Draw the figures
+
+The demo's README describes it at the four levels of the [C4 model](https://c4model.com/),
+with one figure per level:
+
+| Level | What the figure shows |
+| --- | --- |
+| 1: context | the system, who uses it, and what it depends on outside itself |
+| 2: containers | what runs, each part in its own container, and the port published to the host |
+| 3: components | the parts one request passes through: the vulnerable path and the fixed one |
+| 4: code | the interface, and the two classes that implement it |
+
+This is the only rule for figures. You can draw them in two ways.
+
+**In the house style**, the repository's own look. The generator has already drawn
+the four figures from its own code: for a web demo `routers.py`, `RunFeatureUseCase`, the
+`Feature` port and its two classes, and the database with `--postgres`; for a network demo
+the target, the attacker and the two compose files. Change them for your attack in the
+four functions at the end of `docs/diagrams.py`: `context()`, `containers()`,
+`components()` and `code_level()`. Then regenerate and check them:
+
+```bash
+python demos/<topic>-demo/docs/diagrams.py
+python .claude/skills/house-style-figures/check_figures.py
+```
+
+The first command writes the four SVGs to `docs/`; open one in a browser to view it. The
+second prints `all passed` when no label overlaps a line or a box.
+[`figure-kit.svg`](.claude/skills/house-style-figures/figure-kit.svg) shows every element
+with the function call that draws it.
+
+> [!WARNING]
+> Do not edit the house-style block at the top of `diagrams.py`, because the check compares
+> it with the original, and do not edit the SVGs, because the next run overwrites them.
+
+An AI coding agent can write the drawing code for you. Describe your demo, or point the
+agent at your code, and ask it to redraw the figures in the house style. The style, its
+rules and its checks are documented for agents in
+[`.claude/skills/house-style-figures/`](.claude/skills/house-style-figures/SKILL.md).
+Claude Code loads them as a skill, and other agents find them through
+[`AGENTS.md`](AGENTS.md). Review the result like your own code: every box must exist in
+your demo, and the red path must be the path the attack really takes.
+
+**In a tool of your choice**, such as [draw.io](https://www.drawio.com/) or
+[Excalidraw](https://excalidraw.com/):
+
+1. Delete `docs/diagrams.py`; it only draws the house-style figures.
+2. Export each figure as SVG or PNG to `docs/`, and point the README's four images to them.
+3. Keep the figures editable. In draw.io, save as *Editable Vector Image* (`.drawio.svg`);
+   in Excalidraw, export with *Embed scene* turned on. In both cases, one file contains the
+   image and its source.
+4. Give each figure a solid background. GitHub shows the README in a light and a dark
+   theme, and lines on a transparent background disappear in one of them.
+
+> [!IMPORTANT]
+> In both cases, keep the four **Level 1** to **Level 4** lead-ins in the README.
+> `check_repo.py` uses them to find the levels, and fails unless they are in order and each
+> has an image.
+
+### 7. Write the documentation
+
+1. **The demo's `README.md`**: the generator created it from
+   [`docs/templates/demo-readme.md`](docs/templates/demo-readme.md). Keep its sections and
+   their order, and fill in how to run the demo and what to try, with the real defaults
+   from the code.
+2. **The write-up**, `docs/writeups/NN-<topic>.md`: the attack, why it works, the fix, and
+   what the demo does not cover, with the classification table (OWASP Top 10, CWE, CIA).
+3. **The row in the root `README.md`**: the generator added it; write its two descriptions.
+
+More in [the contract](#documentation).
+
+### 8. Check it
+
+One command runs the same checks as CI, except the image builds:
 
 ```bash
 python scripts/lab.py check --title "feat(<topic>-demo): <summary>"
@@ -233,11 +298,10 @@ python scripts/lab.py check --title "feat(<topic>-demo): <summary>"
 </p>
 <p align="center"><sub>An example run, on a branch that changes <code>sqli-demo</code>.</sub></p>
 
-It fails while a `TODO(attack)` marker is left, and names each one. `--title` checks the
-title you are going to give the pull request. `feat` is the type for a new demo; for any
-other change, pick the type from [the title format](#the-pull-request-title).
+It fails while any `TODO(attack)` marker is left, and lists each one. `--title` checks the
+title you plan to give the pull request ([the format](#the-pull-request-title)).
 
-### 7. Commit and push
+### 9. Commit and push
 
 ```bash
 git add -A
@@ -245,30 +309,32 @@ git commit -m "feat(<topic>-demo): <summary>"
 git push -u origin feat/<topic>-demo
 ```
 
-Commit as often as you like, with any message: the pull request is squash-merged, so only
-its title ends up on `main`. With a single commit, GitHub suggests that commit's message
-as the title, so writing it in the title format saves you a step.
+> [!NOTE]
+> You can commit as often as you like, with any message. The pull request is squash-merged,
+> so only its title ends up on `main`. If the branch has a single commit, GitHub suggests
+> its message as the title, so writing it in the title format saves a step.
 
-### 8. Open the pull request
+### 10. Open the pull request
 
-1. Open your fork on GitHub. A bar offers **Compare & pull request**: click it. The base
-   is `nemanjaASE/mithridates`, branch `main`; the other side is your branch.
-2. **Title**: the one you checked in step 6.
-3. **Description**: a few sentences under *What this changes*. Tick the checklist items
-   that apply, and **delete** the ones that do not: an unticked box fails the check.
-4. **Create pull request**, or **Create draft pull request** if it is not finished and you
-   would like feedback first.
+1. Open your fork on GitHub and click **Compare & pull request**. The base is
+   `nemanjaASE/mithridates`, branch `main`; the other side is your branch.
+2. **Title**: the one you checked in step 8.
+3. **Description**: a few sentences under *What this changes*. Go through the
+   [checklist](#before-you-open-a-pull-request): tick the items that apply and **delete**
+   the ones that do not, because an unticked box fails the check.
+4. Click **Create pull request**, or **Create draft pull request** if the work is not
+   finished and you want feedback first.
 
-The checks start at once and take a few minutes. Each one ends with ✔ or ✘ and a
-**Details** link to its log. A red check is a to-do, not a verdict: open Details, fix what
-it says, then commit and push to the same branch. The pull request updates itself.
+The checks start immediately and take a few minutes. Each one ends with ✔ or ✘ and a
+**Details** link to its log. If a check fails, open Details, fix the problem, and push to
+the same branch. The pull request updates automatically.
 
-A maintainer then reviews it. Answer the comments, or push changes, the same way. Once it
-is approved, the maintainer squash-merges it.
+A maintainer then reviews the pull request. Reply to the comments or push changes the same
+way. After approval, the maintainer squash-merges it.
 
-### 9. After the merge
+### 11. After the merge
 
-Bring your fork up to date and clean up:
+Update your fork and clean up:
 
 ```bash
 git switch main
@@ -278,42 +344,43 @@ git branch -D feat/<topic>-demo
 python scripts/lab.py clean
 ```
 
-The branch is deleted with `-D` because a squash merge makes a new commit, so git does not
-see the branch as merged. `lab.py clean` stops the demos and removes the images you no
-longer need.
+> [!NOTE]
+> The branch is deleted with `-D` because a squash merge creates a new commit, so git does
+> not see the branch as merged. `lab.py clean` stops the demos and removes images you no
+> longer need.
 
----
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
 
 ## <img src="docs/assets/icons/file.svg" width="30" height="23" alt="">A small fix, straight on GitHub
 
-For a typo or a sentence there is nothing to install:
+For a typo or a sentence, you do not need to install anything:
 
-1. Open the file on GitHub and click the pencil, **Edit this file**. GitHub makes the fork
-   for you.
-2. Make the change, then **Commit changes…** and **Propose changes**. GitHub makes the
-   branch.
+1. Open the file on GitHub and click the pencil icon, **Edit this file**. GitHub creates the
+   fork for you.
+2. Make the change, then click **Commit changes…** and **Propose changes**. GitHub creates
+   the branch.
 3. Give the pull request a title in the form `docs: <summary>`, or
-   `docs(<topic>-demo): <summary>` when the change is inside one demo, and
+   `docs(<topic>-demo): <summary>` for a change inside one demo, and click
    **Create pull request**.
 
 The same checks run as for any other pull request.
 
----
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
 
 ## <img src="docs/assets/icons/wrench.svg" width="30" height="23" alt="">When something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| **Pull request format** is red | The title or the description; Details says which. Edit them on the pull request page, and the check runs again by itself |
-| **Conventions** or **Lint** is red | Run `python scripts/lab.py check`: it prints the same problems, each with its file |
+| **Pull request format** is red | The title or the description is wrong; Details says which. Edit them on the pull request page, and the check runs again automatically |
+| **Conventions** or **Lint** is red | Run `python scripts/lab.py check`. It prints the same problems, each with its file |
 | **Build** is red | Run `docker compose build` in the demo's folder and read the first error |
-| *This branch has conflicts* | Someone merged first and you both changed the same lines, usually a row in `README.md`. See below |
+| *This branch has conflicts* | Someone else merged a change to the same lines, usually a row in `README.md`. See below |
 | `Cannot connect to the Docker daemon` | Docker is installed but not running: start Docker Desktop |
-| `port is already allocated` | Another program, or another demo, has the port: `python scripts/lab.py status` shows what is running |
+| `port is already allocated` | Another program or demo uses the port: `python scripts/lab.py status` shows what is running |
 | `uv: command not found` | Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then open a new terminal |
-| Anything else | Ask in the pull request, or [open an issue](https://github.com/nemanjaASE/mithridates/issues/new/choose), with the command and what it printed |
+| Anything else | Ask in the pull request, or [open an issue](https://github.com/nemanjaASE/mithridates/issues/new/choose), with the command and its output |
 
-**Resolving a conflict.** Bring in what was merged meanwhile:
+**Resolving a conflict.** Merge the latest changes from `upstream`:
 
 ```bash
 git fetch upstream
@@ -321,7 +388,7 @@ git merge upstream/main
 ```
 
 Git marks each conflict with `<<<<<<<`, `=======` and `>>>>>>>`. Keep both versions (in a
-table, both rows), delete the markers, then:
+table, both rows), delete the markers, then run:
 
 ```bash
 git add -A
@@ -329,71 +396,55 @@ git commit -m "merge main"
 git push
 ```
 
-If the other demo took the same port, `lab.py check` says so: give yours the next free
-one, in `compose.yaml` and in its `PUBLIC_URL`.
+> [!TIP]
+> If another demo uses the same port, `lab.py check` reports it. Change your demo to the
+> next free port in `compose.yaml` and in its `PUBLIC_URL`.
 
----
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
 
-**Reference.** The rest of this page is what the steps link to: what a demo has to be, how
-it is laid out, and what CI checks.
+## <img src="docs/assets/icons/book.svg" width="30" height="23" alt="">Reference
 
----
+The steps above link here. Each part is folded: open the one a step points you to.
 
-## <img src="docs/assets/icons/target.svg" width="30" height="23" alt="">What makes a good demo
+### The generator in detail
 
-- **One attack**, with a cause you can point at in a single file.
-- **A defense that lives in one place.** If defending it means rewriting half the service,
-  the lesson gets lost; look for a smaller feature to attack.
-- **Visible consequences.** "The query returned a row" teaches nothing; "the token now
-  belongs to the admin" teaches the impact. Give the reader a way to see what the attacker
-  actually got.
-- **Runs on a laptop, offline.** No paid services, no accounts to create, no cloud
-  credentials. A demo that needs a model runs one locally, on CPU.
-
-Good candidates: web and API flaws, authentication and session handling, access control,
-file handling, deserialization, SSRF, container and supply-chain weaknesses, and attacks on
-AI applications.
-
----
-
-## <img src="docs/assets/icons/shield.svg" width="30" height="23" alt="">Ground rules
-
-This repository contains deliberately vulnerable code for teaching. Keep it that way:
-
-- Demos are for **local, isolated** use. Bind to `127.0.0.1`, never `0.0.0.0` on the host.
-- No real credentials, no real customer data, and no payloads aimed at someone else's
-  systems. Use obviously fictional accounts, as the existing demos do.
-- Nothing that is only useful for attacking third parties: no scanners pointed at live
-  hosts, no stolen data, no working exploits for unpatched software in the wild. The
-  subject is the vulnerable code in this repository, and how to fix it.
-
----
-
-## <img src="docs/assets/icons/zap.svg" width="30" height="23" alt="">The generator in detail
+<details>
+<summary>What it creates, every option, and how to undo it</summary>
 
 ```bash
 python scripts/new_demo.py <topic> --title "<Attack name>" [--mitigated] [--postgres]
+python scripts/new_demo.py <topic> --title "<Attack name>" --script [--mitigated]
 ```
 
-This creates `demos/<topic>-demo/` with everything a demo shares:
+Without `--script`, it creates a web demo (`verify: bruno`) from `scripts/demo_template/`:
 
 - a compose file and a Dockerfile, already hardened;
 - a layered FastAPI application with login, error handling and security headers;
-- the Bruno folders, the README, and C4 figures of the generated code, to redraw for your attack.
+- the Bruno folders, the README, and C4 figures of the generated code, to redraw for your
+  attack.
 
-It also starts the write-up in `docs/writeups/`, picks the next number and port, and lists
-the demo in `docker-compose.yml`, `README.md` and `docs/README.md`.
+With `--script`, it creates a network demo (`verify: script`) from
+`scripts/demo_template_script/`:
+
+- `compose.yaml` and `compose.safe.yaml`: a hardened target and an attacker container on an
+  internal network, with no port published;
+- a placeholder target, `app/target.py`, and an attacker image with `run-attack.sh`;
+- `verify.sh`, which already passes against the placeholder, the README, and C4 figures.
+
+Either way, it also creates the write-up in `docs/writeups/`, picks the next number (and
+port, for a web demo), and adds the demo to `docker-compose.yml`, `README.md` and
+`docs/README.md`.
 
 | Option | What it does |
 | --- | --- |
-| `--title` | the attack's name; the write-up's file name is made from it |
+| `--title` | the attack's name; the write-up's file name is based on it |
+| `--script` | a network demo instead of a web demo |
 | `--mitigated` | names the second variant `mitigated` instead of `safe` (see [names and numbers](#names-and-numbers)) |
-| `--postgres` | adds a database, a read-only application account and a seed job |
-| `--port` | a port other than the next free one |
+| `--postgres` | adds a database, a read-only application account and a seed job; not with `--script` |
+| `--port` | a port other than the next free one; not with `--script` |
 
-What is left for you is marked `TODO(attack)`, in the files
-[step 4](#4-write-the-attack-and-the-defense) lists. `scripts/check_repo.py`, which
-`lab.py check` runs, fails while any marker is left, and names every one of them:
+The parts left for you are marked `TODO(attack)`. `scripts/check_repo.py`, which
+`lab.py check` runs, fails while any marker is left and lists each one:
 
 <p align="center">
   <img src="docs/assets/terminal/check-repo.png" width="760" alt="scripts/check_repo.py right after the generator: sqli-demo and promptinj-demo pass, xss-demo and the repository fail on the TODO(attack) markers still left">
@@ -405,40 +456,51 @@ To undo the generator, after a trial run or to start again with other options:
 python scripts/remove_demo.py <topic> [--yes]
 ```
 
-It deletes the demo's folder and its write-up, and takes the demo out of the three files the
-generator listed it in, which are left as they were before. It shows what it will remove,
-and how many of those files git has no copy of, and asks first; `--yes` skips the question.
-Docker is not touched: if you started the demo, `python scripts/lab.py clean` then stops it
-and removes its image.
+It deletes the demo's folder and its write-up, and restores the three files the generator
+changed. It lists what it will remove and asks for confirmation; `--yes` skips the
+question. It does not touch Docker: `python scripts/lab.py clean` stops the demo and
+removes its image.
 
-The generator is a starting point, not a rule. A demo may change its structure, or leave
-Python altogether; [the contract](#the-contract) is what counts.
+The generator is a starting point, not a requirement. A demo can change its structure or
+use another language; [the contract](#the-contract) is what counts.
 
----
+</details>
 
-## <img src="docs/assets/icons/key.svg" width="30" height="23" alt="">Names and numbers
+### Names and numbers
 
-Every demo owns a number, a port and an environment prefix. The generator picks the next
-free ones; without it, look at what exists and take the next.
+<details>
+<summary>Number, port, prefix, folder, image and containers, and the name of the second variant</summary>
 
-| | Rule | The existing demos |
+Every demo has a number, and a demo with an HTTP API also has a port and an environment
+prefix. The generator picks the next free values. Without it, take the next number after
+the last write-up in `docs/writeups/` and the next port after the last one in the table of
+demos in [`README.md`](README.md).
+
+| | Rule | Example |
 | --- | --- | --- |
-| **Number** | the next write-up number | `01`, `02` |
-| **Port** | the next free port on the host | `8001`, `8002` |
-| **`.env` prefix** | the topic in capitals | `SQLI_`, `PROMPTINJ_` |
+| **Number** | the next write-up number | `01` |
+| **Port** | the next free port on the host, for a demo with an HTTP API | `8001` |
+| **`.env` prefix** | the topic in capitals, for a demo with settings in `.env` | `SQLI_` |
 | **Folder** | `demos/<topic>-demo/` | `demos/sqli-demo/` |
 | **Image** | `mithridates/<topic>-demo:local` | `mithridates/sqli-demo:local` |
-| **Containers** | `<topic>-demo`, `<topic>-db`, `<topic>-seed` | `sqli-demo`, `sqli-db`, `sqli-seed` |
+| **Containers** | `<topic>-demo`, `<topic>-db`, `<topic>-seed`, or `<topic>-<role>` for a demo without a main service | `sqli-demo`, `sqli-db`; `ics-broker` |
 
-**Name the second variant for what it is.** The route is `/api/v1/{vulnerable|safe}/…`
-when the defense removes the cause, and `/api/v1/{vulnerable|mitigated}/…` when it only
-limits the damage. `sqli-demo` is `safe`, because parameterization makes the attack
-impossible; `promptinj-demo` is `mitigated`, because a hijacked model is still a hijacked
-model. Choosing the honest word is part of the lesson.
+**Name the second variant accurately.** The first variant is always `vulnerable`. Name the
+second one after what the fix does:
 
----
+| Name | Use it when the fix | Route in a web demo | Example |
+| --- | --- | --- | --- |
+| `safe` | removes the cause | `/api/v1/safe/…` | `sqli-demo`: parameterized queries make the injection impossible |
+| `mitigated` | only limits the damage | `/api/v1/mitigated/…` | `promptinj-demo`: the model can still be hijacked, but it has nothing to leak |
 
-## <img src="docs/assets/icons/layers.svg" width="30" height="23" alt="">The layout
+</details>
+
+### The layout
+
+<details>
+<summary>The folders of a web demo and a network demo, and the files outside them</summary>
+
+A web demo (`verify: bruno`):
 
 ```
 demos/<topic>-demo/
@@ -447,36 +509,54 @@ demos/<topic>-demo/
 ├── Dockerfile
 ├── pyproject.toml        # and uv.lock
 ├── <package>/            # or src/<package>/; either layout works, be consistent
-├── bruno/                # the guided request collection
+├── bruno/                # the request collection
 └── docs/                 # the figures the README shows
 ```
 
-Outside the demo's folder, a contribution touches only these:
+A network demo (`verify: script`) has no `bruno/` folder. Instead it has a second stack,
+the attacker, and the script:
+
+```
+demos/<topic>-demo/
+├── compose.yaml          # the vulnerable stack
+├── compose.safe.yaml     # the fixed stack
+├── verify.sh             # runs the attack against both stacks
+├── Dockerfile            # the target's image
+├── pyproject.toml        # and uv.lock
+├── app/                  # the target
+├── attacker/             # the attacker's image and scripts
+└── docs/                 # the figures the README shows
+```
+
+Outside the demo's folder, a contribution only changes these files:
 
 ```
 docker-compose.yml           # one line: - demos/<topic>-demo/compose.yaml
 README.md                    # one row in the table of demos
 docs/
 ├── README.md                # one row in the table of write-ups
-├── writeups/NN-<topic>.md   # yours: the write-up
+├── writeups/NN-<topic>.md   # your write-up
 ├── templates/               # writeup.md and demo-readme.md: copied, never edited for one demo
 └── assets/                  # the repository's logo, banner and icons
 ```
 
-Both existing demos are worth reading. `sqli-demo` is the smaller one: a flat package, raw
-SQL, no ORM.
+To see a finished demo, start with `sqli-demo`. It is the smallest: a flat package, raw SQL
+and no ORM.
 
----
+</details>
 
-## <img src="docs/assets/icons/file.svg" width="30" height="23" alt="">The contract
+### The contract
 
-What every demo provides, so that any two of them can be read side by side.
+What every demo provides, so that any two demos can be compared side by side.
 
-### Two variants, one interface
+#### Two variants, one interface
 
-The vulnerable and the fixed implementation are interchangeable: the same interface, the
-same caller, selected in the path. Both implement one port, and the composition root wires
-both:
+<details>
+<summary>How the two variants differ, and how little</summary>
+
+The vulnerable and the fixed implementation are interchangeable: they have the same
+interface and the same caller, and the path selects one of them. Both implement one port,
+and the composition root creates both:
 
 ```python
 authenticators = {
@@ -485,82 +565,115 @@ authenticators = {
 }
 ```
 
-If switching the variant changes anything besides the one thing under study, the demo is
-not making its point. A reader should be able to diff the two adapters and see the whole
-difference.
+**Switching the variant must not change anything except the flaw being demonstrated.** A
+reader should be able to diff the two adapters and see the whole difference.
 
-### Running
+A **`verify: script`** demo uses two stacks instead of two code paths: `compose.yaml` is the
+vulnerable configuration and `compose.safe.yaml` the fixed one. The two are identical except
+for the lines that fix the flaw. In `ics-demo`, the diff is the two broker configs.
 
-- `docker compose up --build <topic>-demo` is the only command needed. Nothing has to be
-  installed or configured on the host first, and nothing is a separate setup step.
+</details>
+
+#### Running
+
+<details>
+<summary>Starting a demo, hardening, and the database</summary>
+
+- A web demo starts with `docker compose up --build <topic>-demo`, and a `verify: script`
+  demo with `docker compose up --build` in its folder. Nothing has to be installed or
+  configured on the host first, and there is no separate setup step.
 - Every container built from the repository is hardened with the `x-hardening` anchor:
-  non-root, `read_only`, `cap_drop: [ALL]`, `no-new-privileges`.
-- A demo needs a database only when its attack does. When it has one:
-  - a **one-off seed job** owns the admin credentials and loads the schema and the data.
-    The application never receives them, and does not start until the seed job has
-    finished (`condition: service_completed_successfully`);
-  - the data lives in `tmpfs`, so every start begins from the same state and `down` leaves
+  non-root, `read_only`, `cap_drop: [ALL]`, `no-new-privileges`. The only exception is the
+  attacker container of a `verify: script` demo (see [Verification](#verification)).
+- A demo has a database only when its attack needs one. In that case:
+  - a **one-off seed job** holds the admin credentials and loads the schema and the data.
+    The application never receives these credentials, and does not start until the seed
+    job has finished (`condition: service_completed_successfully`);
+  - the data is stored in `tmpfs`, so every start uses the same data and `down` leaves
     nothing behind;
-  - the database sits on an `internal` network, with no port published to the host.
+  - the database runs on an `internal` network, with no port published to the host.
 
-### HTTP
+</details>
 
-- Every route is prefixed with `/api/v1`.
-- Every failure has one shape: a generic message, plus an `error_id` that joins the
-  response to the server log. Submitted input is never echoed back (a `422` that reflects
-  the password is a bug), and the database's or the model's own message never reaches the
-  client.
+#### HTTP
+
+<details>
+<summary>Routes, errors, status codes and tokens</summary>
+
+These rules apply to `verify: bruno` demos, which the attacker reaches over HTTP.
+
+- Every route starts with `/api/v1`.
+- Every error has the same format: a generic message plus an `error_id` that matches the
+  server log entry. Submitted input is never returned in the response (a `422` that
+  contains the password is a bug), and error messages from the database or the model never
+  reach the client.
 - Routes use `fastapi.status` constants and declare the status codes they can return, so
   the Swagger page is accurate.
-- Tokens use the OAuth 2.0 response shape (`access_token`, `token_type`, `expires_in`), and
-  an unknown user and a wrong password get the same `401`.
+- Tokens use the OAuth 2.0 response format (`access_token`, `token_type`, `expires_in`),
+  and an unknown user and a wrong password get the same `401`.
 
-### Security around the lesson
+</details>
 
-The deliberately broken part is confined to one adapter and says so in its docstring.
-Everything else is done properly, because a demo where everything is sloppy cannot show
-what the one flaw costs:
+#### Security around the lesson
 
-- **Least privilege** for every database account. The vulnerable path may get the
-  over-broad account if that is part of the lesson; the write-up then says so.
+<details>
+<summary>Least privilege, secrets, the audit log and debug output</summary>
+
+The vulnerable part is limited to one place, an adapter or a config file, and its
+docstring or comment says so. Everything else is implemented securely, so the demo shows the
+effect of that one flaw:
+
+- **Least privilege** for every database account. The vulnerable path may use an
+  over-privileged account if that is part of the attack; the write-up then says so.
 - **Secrets have no default value in code.** They are required environment variables,
-  checked at startup, and a missing one stops the process. Compose supplies lab values.
+  checked at startup, and a missing one stops the process. Compose supplies the lab values.
 - **An audit log** of security decisions, with input escaped before it is written
   (`sanitize_for_log`), so an attacker cannot forge a log line. Passwords and tokens are
   never logged.
-- **Educational output behind a switch**, off by default. Showing the SQL or the prompt that
-  was sent would be information disclosure in a real application.
+- **Debug output is off by default** and enabled with an environment variable. Showing the
+  executed SQL or the prompt sent to the model would be an information disclosure in a real
+  application.
 
-### Verification
+</details>
 
-A [Bruno](https://www.usebruno.com/) collection in `bruno/`, with the folders every demo
-uses:
+#### Verification
+
+<details>
+<summary>The Bruno collection or <code>verify.sh</code></summary>
+
+Every demo has an automated check that its attack works on the vulnerable version and fails
+on the fixed one. `x-mithridates.verify` in `compose.yaml` sets how the check is written:
+
+| `verify` | The check | For |
+| --- | --- | --- |
+| `bruno` (default) | a [Bruno](https://www.usebruno.com/) collection of HTTP requests in `bruno/` | web and API attacks, where the attack is a request and the result is in the response |
+| `script` | a `verify.sh` in the demo's folder | a network or protocol attack that cannot be sent as an HTTP request, such as the packet sniffing in `ics-demo` |
+
+**`verify: bruno`.** The collection in `bruno/` has these folders:
 
 | Folder | Contents |
 | --- | --- |
-| `00-environments` | the service is up, and the seeded data is what the demo claims |
-| `01-auth` | an honest login, a rejected one, and who a token belongs to |
+| `00-environments` | the service is up, and the seeded data matches what the demo describes |
+| `01-auth` | a valid login, a rejected login, and the owner of a token |
 | `02-…`, `03-…` | the attack **succeeding**, and the **same** payloads failing |
-| `04-hardening` | the controls around it: bad tokens, wrong methods, oversized input, headers |
+| `04-hardening` | the controls around it: invalid tokens, wrong methods, oversized input, headers |
 
-`00`, `01` and `04` keep those names; `02` and `03` are named after the demo.
-`sqli-demo` uses `02-attack` and `03-defense`: one feature, and the same payloads go to
+The names `00`, `01` and `04` are fixed; `02` and `03` are named after the demo.
+`sqli-demo` uses `02-attack` and `03-defense`: one feature, with the same payloads sent to
 both routes. `promptinj-demo` has two features, so it uses `02-assistant` and `03-agent`,
-each with its own attack and defense. Either way, the reader sees the same input succeed on
-one route and fail on the other.
+each with its own attack and defense. In both cases, the same input succeeds on one route
+and fails on the other.
 
-Every request has a `docs` block that says what it proves, and an assertion, so the
-collection runs end to end. Where the outcome is not deterministic, **assert on the
-control, not on the output**: `promptinj-demo` checks the retrieval scope and the tool's
-decision, never the model's wording.
+Every request has a `docs` block that describes what it checks, and an assertion, so the
+whole collection runs without manual steps. Where the result is not deterministic,
+**assert on the control, not on the output**: `promptinj-demo` checks the retrieval scope and
+the tool decision, never the model's wording.
 
-There are no automated test suites in this repository; the Bruno collection is the
-verification. Please raise it in an issue before adding one.
-
-CI runs the collection too ([`bruno.yml`](.github/workflows/bruno.yml)): it starts the demo
+CI also runs the collection ([`bruno.yml`](.github/workflows/bruno.yml)): it starts the demo
 with `docker compose up` and sends every request, on every pull request. A demo that would
-hold up every pull request, because it downloads a model for example, can run less often. It
-says so at the top of its `compose.yaml`, with the reason, for a reviewer to weigh:
+slow down every pull request, for example because it downloads a model, can run less often.
+It declares this at the top of its `compose.yaml`, with a reason for the reviewer. For
+example, `promptinj-demo`:
 
 ```yaml
 x-mithridates:
@@ -571,93 +684,126 @@ x-mithridates:
     would wait for it, and fail whenever the model registry is down
 ```
 
-Its collection then runs when a pull request touches the demo, every Monday, and by hand.
-`promptinj-demo` is the only one that does this; without the field, a demo runs on every
-pull request.
+The collection then runs when a pull request changes the demo, every Monday, and on manual
+runs. Without this setting, it runs on every pull request.
 
-### Documentation
+**`verify: script`.** The demo has:
 
-- **The write-up** in `docs/writeups/NN-<topic>.md`, from
-  [`docs/templates/writeup.md`](docs/templates/writeup.md). Its classification table
-  (OWASP Top 10, CWE, CVSS, CIA) belongs there, not in the service README.
-- **The service README**, from [`docs/templates/demo-readme.md`](docs/templates/demo-readme.md).
-  It fixes the sections and their order, which the check script enforces, and answers
-  "how do I run this, and what should I try" with the real defaults from the code.
-- **Figures** follow the **C4 model**: `## How it works` shows the demo at its four levels,
-  context, containers, components and code, in that order, each with a figure. How you
-  draw them is up to you: in the house style or in any tool, as [the figures](#the-figures)
-  explains.
+- `compose.yaml` with the vulnerable stack, and `compose.safe.yaml` with the fixed one;
+- `verify.sh`, which starts each stack, runs the attack, and fails if the attack does not
+  work on the vulnerable stack or still works on the fixed one;
+- no access from outside: every network is `internal`, and no port is published to the host.
+
+Because of that isolation, the attacker container does not have to be hardened. It can keep
+the capabilities its attack needs, such as raw sockets for sniffing.
+
+`check_repo.py` checks these files, and CI builds the images. **The attack itself does not
+run in CI**, because network attacks are not reliable on a shared CI runner. Run it yourself
+before you open a pull request:
+
+```bash
+cd demos/<topic>-demo && bash verify.sh
+```
+
+</details>
+
+#### Documentation
+
+<details>
+<summary>The write-up, the README, the figures</summary>
+
+- **The write-up** in `docs/writeups/NN-<topic>.md`, based on
+  [`docs/templates/writeup.md`](docs/templates/writeup.md). The classification table
+  (OWASP Top 10, CWE, CIA) goes in the write-up, not in the service README.
+- **The service README**, based on [`docs/templates/demo-readme.md`](docs/templates/demo-readme.md).
+  The template defines the sections and their order, which `check_repo.py` enforces. The
+  README explains how to run the demo and what to try, with the real defaults from the code.
+- **Figures** follow the **C4 model**: `## How it works` shows the demo at its four levels
+  (context, containers, components and code) in that order, each with a figure. You can draw
+  them in the house style or in any tool, as described in [step 6](#6-draw-the-figures).
 - Everything is written in **English**.
 
-### Tooling
+</details>
 
-`pyproject.toml` carries the same `[tool.ruff]` and `[tool.mypy]` blocks as the existing
-demos. Two lines change per demo: `known-first-party` takes your package name, and a
-`src/` layout also needs `mypy_path = "src"`. `uv run ruff check .` must pass; mypy is
-there for your editor, and CI does not gate on it.
+#### Tooling
 
-**Python versions.** The demos run on Python 3.14: the newest release that has been out for
-a year, so every library a demo needs ships wheels for it. Python has no long-term support
-release; each one gets [five years](https://devguide.python.org/versions/) of fixes. Each
-October, when the next release turns one, the demos move to it, and four lines change
-together: the `FROM` line in the `Dockerfile`, `requires-python`, ruff's `target-version`
-and mypy's `python_version`, followed by `uv lock`. The scripts in `scripts/` run on your own
-Python instead, so they support every release that still gets security fixes: 3.11 and
-newer, until 3.11 reaches its end of life in October 2027. `OLDEST_PYTHON` in
-`scripts/terminal.py` and in `ci.yml`, and `target-version` in `.ruff.toml`, hold them to it.
+<details>
+<summary>Ruff, mypy and the Python versions</summary>
 
----
+`pyproject.toml` contains the `[tool.ruff]` and `[tool.mypy]` blocks the generator writes.
+Two lines change per demo: `known-first-party` is your package name, and a `src/`
+layout also needs `mypy_path = "src"`. `uv run ruff check .` must pass. mypy is for your
+editor; CI does not fail on mypy errors.
 
-## <img src="docs/assets/icons/wrench.svg" width="30" height="23" alt="">Continuous integration
+**Python versions.** The demos run on the newest Python release that is at least one year
+old, so every library has wheels for it; today that is 3.14. Each October the demos move to
+the next one: change the `FROM` line in the `Dockerfile`, `requires-python`, ruff's
+`target-version` and mypy's `python_version`, then run `uv lock`. The scripts in
+`scripts/` do not run in Docker, but on the Python installed on your computer. So they
+work on every Python release that still gets
+[security fixes](https://devguide.python.org/versions/), today 3.11 and newer.
+`OLDEST_PYTHON` in `scripts/terminal.py` and in `ci.yml`, and `target-version` in
+`.ruff.toml`, enforce this.
+
+</details>
+
+### Continuous integration
+
+<details>
+<summary>Every check a pull request runs, and how to run them yourself</summary>
 
 Every pull request runs [`ci.yml`](.github/workflows/ci.yml) and
 [`pull-request.yml`](.github/workflows/pull-request.yml):
 
 | Check | What it verifies |
 | --- | --- |
-| **Conventions** | `scripts/check_repo.py`: the files a demo provides, the Bruno folders, the README sections and their order, the four C4 levels, that every published port is bound to `127.0.0.1` and belongs to its demo, that every container built from the repository is hardened, that no secret has a default value in code, that `.env.example` names exactly the variables `compose.yaml` reads, that no `TODO(attack)` marker is left, and that no document links to a missing path |
-| **Lint** | `uv run ruff check .` in each demo. The list is read from the folder names, so a new demo is covered without editing the workflow |
-| **Build** | the compose files resolve, and every image builds |
-| **Bruno** | every demo starts, and its Bruno collection passes against it ([`bruno.yml`](.github/workflows/bruno.yml)). A demo marked `on-change` runs only when the pull request touches it; see [Verification](#verification) |
-| **Demo generator** | `scripts/new_demo.py` generates one demo of each kind, on Python 3.11, the oldest the scripts support; each must follow the contract, lint and build, and `check_repo.py` must catch the markers left in them. `scripts/remove_demo.py` then removes both, and must leave the checkout as it was |
-| **Pull request format** | `scripts/check_pr.py`: the title is in the [expected form](#the-pull-request-title), `## What this changes` says what changes, and no checklist item is left unticked. It runs again when you edit the title or the description |
+| **Conventions** | `scripts/check_repo.py`: the files a demo provides for its verify mode (the Bruno folders, or a safe stack and `verify.sh`), the README sections and their order, the four C4 levels, that any published port is bound to `127.0.0.1` and belongs to its demo, that a web demo's containers are hardened, that no secret has a default value in code, that `.env.example` lists exactly the variables `compose.yaml` reads, that no `TODO(attack)` marker is left, and that no document links to a missing path |
+| **Lint** | `uv run ruff check .` in each demo. The list of demos is read from the folder names, so a new demo is covered without changing the workflow |
+| **Build** | the compose files are valid, and every image builds |
+| **Bruno** | every `verify: bruno` demo starts, and its Bruno collection passes ([`bruno.yml`](.github/workflows/bruno.yml)). A demo marked `on-change` runs only when the pull request changes it; see [Verification](#verification) |
+| **Demo generator** | `scripts/new_demo.py` generates three demos, a plain web demo, one with a database and a network demo, on Python 3.11, the oldest version the scripts support. Each must follow the contract, pass lint and build, and `check_repo.py` must report the markers left in them. `scripts/remove_demo.py` then removes all three, and must restore the checkout exactly |
+| **Pull request format** | `scripts/check_pr.py`: the title has the [expected format](#the-pull-request-title), `## What this changes` describes the change, and no checklist item is unticked. It runs again when you edit the title or the description |
 
-Run them yourself before you push, all but the builds and the Bruno runs, with one command:
+Run all of them except the builds and the verification with one command before you push:
 
 ```bash
 python scripts/lab.py check
 ```
 
-For the Bruno runs, start your demo and send its collection, as in
-[step 5](#5-run-it-and-try-the-attack). To run every demo's collection on GitHub's machines
-instead, run [Bruno](.github/workflows/bruno.yml) by hand from the Actions tab. Nothing is
-published or deployed from this repository.
+For the verification, start your demo and run its check: send the Bruno collection as in
+[step 5](#5-run-it-and-try-the-attack), or, for a `verify: script` demo, run `verify.sh`
+in the demo's folder. To run every Bruno collection on GitHub's machines, start
+[Bruno](.github/workflows/bruno.yml) manually from the Actions tab. Nothing is published or
+deployed from this repository.
 
----
+</details>
 
-## <img src="docs/assets/icons/pull-request.svg" width="30" height="23" alt="">The pull request title
+### The pull request title
 
-Pull requests are squash-merged, so the title becomes the commit on `main`. It follows
-[Conventional Commits](https://www.conventionalcommits.org): `type(scope): description`.
+<details>
+<summary>Types, scopes and examples</summary>
+
+Pull requests are squash-merged, so the title becomes the commit message on `main`. It
+follows [Conventional Commits](https://www.conventionalcommits.org): `type(scope): description`.
 
 | Type | When |
 | --- | --- |
-| `feat` | a new demo, or something a demo can show that it could not before |
-| `fix` | something that does not work as documented. The vulnerable variant's flaw is the lesson, not a bug |
-| `docs` | READMEs, write-ups and this file, with no change to code |
-| `test` | the Bruno collections |
-| `refactor` | code restructured without changing what it does |
+| `feat` | a new demo, or a new capability in an existing demo |
+| `fix` | something that does not work as documented. The flaw in the vulnerable variant is intended, not a bug |
+| `docs` | READMEs, write-ups and this file, with no code changes |
+| `test` | the Bruno collections, or a demo's `verify.sh` |
+| `refactor` | code restructured without changing its behaviour |
 | `style` | formatting only |
 | `perf` | the same behaviour, faster |
 | `build` | Dockerfiles, compose files, dependencies |
 | `ci` | `.github/` and `scripts/` |
 | `chore` | anything else |
-| `revert` | undoes an earlier change. The title GitHub's **Revert** button writes is accepted as it is |
+| `revert` | undoes an earlier change. The title written by GitHub's **Revert** button is accepted as is |
 
-The scope is optional. When there is one, it is a demo's folder name (`sqli-demo`), or
-`deps`, `scripts` or `house-style`. A `!` before the colon marks a change that breaks how a
-demo is run or called: a route, a port, a variable. The description starts in lowercase,
-has no full stop, and the whole title fits in 72 characters. Some examples:
+The scope is optional. If used, it is a demo's folder name (`sqli-demo`), or `deps`,
+`scripts` or `house-style`. A `!` before the colon marks a breaking change to how a demo is
+run or called: a route, a port, a variable. The description starts in lowercase, has no full
+stop, and the whole title is at most 72 characters. Examples:
 
 ```text
 feat(xss-demo): reflected XSS on the search page
@@ -666,27 +812,27 @@ fix(sqli-demo)!: the login route moves to /api/v2
 ci(deps): bump actions/checkout from 7.0.1 to 7.1.0
 ```
 
-Check yours before you open the pull request:
+Check your title before you open the pull request:
 
 ```bash
 python scripts/lab.py check --title "<type>(<scope>): <summary>"
 ```
 
----
+</details>
 
-## <img src="docs/assets/icons/play.svg" width="30" height="23" alt="">Before you open a pull request
+### Before you open a pull request
 
-- [ ] `docker compose up --build <topic>-demo` works from a clean checkout, and
+- [ ] The demo starts from a clean checkout (`docker compose up --build`), and
       `docker compose down` leaves nothing behind.
-- [ ] The attack works on the vulnerable route and fails on the fixed one, and the Bruno
-      collection proves both with the same payload.
+- [ ] The attack works on the vulnerable variant and fails on the fixed one, and the demo's
+      verification shows both: the Bruno collection with the same payload, or `verify.sh`.
 - [ ] `python scripts/lab.py check` passes.
-- [ ] Every default in the README matches the code, and every path and identifier the
-      documents name exists.
+- [ ] Every default in the README matches the code, and every path and identifier in the
+      documentation exists.
 - [ ] The write-up says whether the attack has a real **fix** or only **mitigations**, and
-      what the demo deliberately leaves out.
-- [ ] No secret has a default value in code, and nothing is published to the host but the
-      application's own port.
+      what the demo does not cover.
+- [ ] No secret has a default value in code, and nothing is published to the host except
+      the demo's own HTTP port, if it has one.
 - [ ] The demo is listed in the root `docker-compose.yml`, in the table of demos in
       [`README.md`](README.md), and in [`docs/README.md`](docs/README.md). The generator
       adds all three; the row in `README.md` still needs its two descriptions.
