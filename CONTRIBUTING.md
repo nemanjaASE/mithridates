@@ -4,9 +4,10 @@ Contributions are welcome, and new demos most of all: one attack, implemented tw
 vulnerable and a fixed version.
 
 **New to open source?** This page explains every step, from forking the repository to the
-merged pull request, and what to do when a check fails. If you get stuck, open the pull
-request anyway and ask your question in it. A draft pull request is a good way to get early
-feedback.
+merged pull request, and what to do when a check fails. Start with
+[your first pull request](#your-first-pull-request): one line with your name, through the
+whole process. If you get stuck, open the pull request anyway and ask your question in it.
+A draft pull request is a good way to get early feedback.
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are
 accepted under the [MIT license](LICENSE).
@@ -18,6 +19,7 @@ accepted under the [MIT license](LICENSE).
 
 | You want to | Start here |
 | --- | --- |
+| Learn git and the pull request process on something small | [Your first pull request](#your-first-pull-request): add your name to `CONTRIBUTORS.md` |
 | Add a demo | [Before you start](#before-you-start), then [step by step](#add-a-demo-step-by-step) |
 | Fix a typo, a sentence or a broken link | [A small fix, straight on GitHub](#a-small-fix-straight-on-github): nothing to install |
 | Report a problem, or propose a demo before building it | [Open an issue](https://github.com/nemanjaASE/mithridates/issues/new/choose) |
@@ -325,8 +327,9 @@ git push -u origin feat/<topic>-demo
 4. Click **Create pull request**, or **Create draft pull request** if the work is not
    finished and you want feedback first.
 
-The checks start immediately and take a few minutes. Each one ends with ✔ or ✘ and a
-**Details** link to its log. If a check fails, open Details, fix the problem, and push to
+The checks take a few minutes. Until you have had a pull request merged, GitHub holds them
+until a maintainer clicks **Approve and run**, and the pull request shows *workflows awaiting
+approval*; that is normal. Each check ends with ✔ or ✘ and a **Details** link to its log. If a check fails, open Details, fix the problem, and push to
 the same branch. The pull request updates automatically.
 
 A maintainer then reviews the pull request. Reply to the comments or push changes the same
@@ -348,6 +351,111 @@ python scripts/lab.py clean
 > The branch is deleted with `-D` because a squash merge creates a new commit, so git does
 > not see the branch as merged. `lab.py clean` stops the demos and removes images you no
 > longer need.
+
+<p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
+
+## <img src="docs/assets/icons/pull-request.svg" width="30" height="23" alt="">Your first pull request
+
+New to git, or to pull requests? Start here, before a demo. You add one line with your name
+to [`CONTRIBUTORS.md`](CONTRIBUTORS.md), and that small change goes through every step a
+demo does: the fork, a branch, a commit, the checks, the review and the merge.
+
+You need Git, Python, uv and a GitHub account from [What you need](#what-you-need). Docker
+is not needed yet. In the commands below, replace `<you>` with your GitHub username,
+including the angle brackets.
+
+1. **Fork and clone.** Click **Fork** at the top of
+   [the repository's page](https://github.com/nemanjaASE/mithridates), then:
+
+   ```bash
+   git clone https://github.com/<you>/mithridates.git
+   cd mithridates
+   git remote add upstream https://github.com/nemanjaASE/mithridates.git
+   ```
+
+   [Step 1 of adding a demo](#1-fork-and-clone) explains what a fork, a clone and
+   `upstream` are.
+
+2. **Create a branch.**
+
+   ```bash
+   git switch -c docs/add-<you>
+   ```
+
+3. **Add your line.** Open `CONTRIBUTORS.md` in any text editor and add a line in the same
+   form as the others, in alphabetical order of username:
+
+   ```markdown
+   - [@<you>](https://github.com/<you>): your name
+   ```
+
+   The name is optional. Write it in Latin letters: everything in the repository is in
+   English, and the checks fail on Cyrillic. Letters such as `ć`, `š` and `ž` are fine.
+
+4. **Check it.** This runs the same checks as CI, and checks the title you will give the
+   pull request:
+
+   ```bash
+   python scripts/lab.py check --title "docs: add <you> to the contributors"
+   ```
+
+5. **Commit and push.** The first time you commit on a computer, tell git who you are. It
+   writes your name and email into every commit, and the history is public, so use the
+   private address GitHub gives you. Copy it from
+   [Settings → Emails](https://github.com/settings/emails), under *Keep my email addresses
+   private*; it looks like `<id>+<you>@users.noreply.github.com`.
+
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "<id>+<you>@users.noreply.github.com"
+   ```
+
+   Then commit and push:
+
+   ```bash
+   git add CONTRIBUTORS.md
+   git commit -m "docs: add <you> to the contributors"
+   git push -u origin docs/add-<you>
+   ```
+
+   The first push asks you to sign in to GitHub. Git for Windows opens a browser window for
+   it. If git asks for a password instead, give it a
+   [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens):
+   GitHub does not accept your account password here.
+
+6. **Open the pull request.** Open your fork on GitHub and click **Compare & pull request**.
+   - **Title:** the one you checked in step 4.
+   - **Description:** a sentence under *What this changes*, such as *Adds me to
+     CONTRIBUTORS.md as my first contribution.* Tick the two checklist items by changing
+     `[ ]` to `[x]`, and delete the *Adding a demo* block: an unticked box fails a check.
+   - Click **Create pull request**.
+
+7. **Watch the checks.** Until you have had a pull request merged, GitHub holds the checks
+   until a maintainer clicks **Approve and run**, and the pull request shows *workflows
+   awaiting approval*. That is normal, not something you broke. Once they run, they take a
+   few minutes, and each ends with ✔ or ✘ and a **Details** link to its log. If one fails, fix the problem, then `git add`,
+   `git commit` and `git push` again: the pull request updates itself.
+   [When something goes wrong](#when-something-goes-wrong) lists the usual causes.
+
+8. **The review.** A maintainer reads the change, and may ask for something in a comment.
+   Reply, or push a fix the same way. After approval, the pull request is merged and your
+   avatar joins the [contributors](README.md#contributors) at the foot of the README.
+
+9. **Clean up.** Bring your fork up to date and delete the branch:
+
+   ```bash
+   git switch main
+   git pull upstream main
+   git push origin main
+   git branch -D docs/add-<you>
+   ```
+
+   [Step 11 of adding a demo](#11-after-the-merge) explains why the branch is deleted
+   with `-D`.
+
+You have now been through the whole process. The next step is an issue labelled
+[*good first issue*](https://github.com/nemanjaASE/mithridates/labels/good%20first%20issue),
+or [a demo of your own](#add-a-demo-step-by-step).
 
 <p align="center"><img src="docs/assets/meander.svg" alt="" width="100%"></p>
 
@@ -374,6 +482,8 @@ The same checks run as for any other pull request.
 | **Pull request format** is red | The title or the description is wrong; Details says which. Edit them on the pull request page, and the check runs again automatically |
 | **Conventions** or **Lint** is red | Run `python scripts/lab.py check`. It prints the same problems, each with its file |
 | **Build** is red | Run `docker compose build` in the demo's folder and read the first error |
+| `Author identity unknown` or `Please tell me who you are` on `git commit` | Git does not know your name and email yet. Set them as in step 5 of [your first pull request](#your-first-pull-request), then commit again |
+| `GH007: Your push would publish a private email address` | The commit carries the email you keep private on GitHub. Set `user.email` to your `noreply` address as in step 5 of [your first pull request](#your-first-pull-request), run `git commit --amend --reset-author --no-edit`, and push again |
 | *This branch has conflicts* | Someone else merged a change to the same lines, usually a row in `README.md`. See below |
 | `Cannot connect to the Docker daemon` | Docker is installed but not running: start Docker Desktop |
 | `port is already allocated` | Another program or demo uses the port: `python scripts/lab.py status` shows what is running |

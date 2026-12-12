@@ -249,8 +249,10 @@ diff between them stays small.
 
 ## <img src="docs/assets/icons/users.svg" width="30" height="23" alt="">Contributors
 
-Everyone who has contributed to the lab. To contribute, read
-[**CONTRIBUTING.md**](CONTRIBUTING.md) or pick an issue labelled
+Everyone who has contributed to the lab; [`CONTRIBUTORS.md`](CONTRIBUTORS.md) lists them by
+name. New to git? Make [your first pull request](CONTRIBUTING.md#your-first-pull-request)
+the line with your name in that list. Then read [**CONTRIBUTING.md**](CONTRIBUTING.md) or
+pick an issue labelled
 [`help wanted`](https://github.com/nemanjaASE/mithridates/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 
 <a href="https://github.com/nemanjaASE/mithridates/graphs/contributors">
