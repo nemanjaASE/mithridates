@@ -40,6 +40,15 @@ A check can be picked only after it has run once, so open a first pull request b
 setting this up. Until a check is required it is advice: a pull request with a red check
 can still be merged.
 
+## Checks from forks — Settings → Actions → General
+
+- [ ] **Approval for running fork pull request workflows from contributors:** **Require
+      approval for first-time contributors**.
+
+The checks of someone's first pull request then wait until a maintainer clicks **Approve
+and run**. [`CONTRIBUTING.md`](../CONTRIBUTING.md) tells newcomers to expect it, in
+*Your first pull request* and in step 10 of adding a demo.
+
 ## Social preview — Settings → General → Social preview
 
 - [ ] **Upload an image:** [`docs/assets/social-preview.png`](../docs/assets/social-preview.png)
