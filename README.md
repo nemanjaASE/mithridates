@@ -3,10 +3,7 @@
 </p>
 
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-    <img src="docs/assets/wordmark-light.svg" alt="Mithridates" width="400">
-  </picture>
+  <img src="docs/assets/wordmark.svg" alt="Mithridates" width="400">
 </h1>
 
 <p align="center"><b>Small, controlled doses of real attacks.</b></p>
