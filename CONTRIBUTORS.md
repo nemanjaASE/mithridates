@@ -8,3 +8,4 @@ whole process, from the fork to the merge, with a change that cannot break anyth
 [Your first pull request](CONTRIBUTING.md#your-first-pull-request) walks through it.
 
 - [@nemanjaASE](https://github.com/nemanjaASE): Nemanja Petrović
+- [@orazal12](https://github.com/orazal12): Orazal
