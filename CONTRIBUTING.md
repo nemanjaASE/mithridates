@@ -329,8 +329,9 @@ git push -u origin feat/<topic>-demo
 
 The checks take a few minutes. Until you have had a pull request merged, GitHub holds them
 until a maintainer clicks **Approve and run**, and the pull request shows *workflows awaiting
-approval*; that is normal. Each check ends with ✔ or ✘ and a **Details** link to its log. If a check fails, open Details, fix the problem, and push to
-the same branch. The pull request updates automatically.
+approval*; that is normal. Each check ends with ✔ or ✘ and a **Details** link to its log.
+If a check fails, open Details, fix the problem, and push to the same branch. The pull
+request updates automatically.
 
 A maintainer then reviews the pull request. Reply to the comments or push changes the same
 way. After approval, the maintainer squash-merges it.
@@ -433,13 +434,15 @@ including the angle brackets.
 7. **Watch the checks.** Until you have had a pull request merged, GitHub holds the checks
    until a maintainer clicks **Approve and run**, and the pull request shows *workflows
    awaiting approval*. That is normal, not something you broke. Once they run, they take a
-   few minutes, and each ends with ✔ or ✘ and a **Details** link to its log. If one fails, fix the problem, then `git add`,
-   `git commit` and `git push` again: the pull request updates itself.
+   few minutes, and each ends with ✔ or ✘ and a **Details** link to its log. If one fails,
+   fix the problem, then `git add`, `git commit` and `git push` again: the pull request
+   updates itself.
    [When something goes wrong](#when-something-goes-wrong) lists the usual causes.
 
 8. **The review.** A maintainer reads the change, and may ask for something in a comment.
-   Reply, or push a fix the same way. After approval, the pull request is merged and your
-   avatar joins the [contributors](README.md#contributors) at the foot of the README.
+   Reply, or push a fix the same way. After approval, the pull request is merged, and
+   within a day your avatar joins the [contributors](README.md#contributors) at the foot of
+   the README.
 
 9. **Clean up.** Bring your fork up to date and delete the branch:
 
