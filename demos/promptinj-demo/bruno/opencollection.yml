@@ -25,8 +25,8 @@ docs: |-
   | `03-agent` | the tool serves another account on `vulnerable` and refuses on `mitigated` |
   | `04-hardening` | no token, wrong method, empty and oversized question, unknown variant |
 
-  The assertions check the **control** (`retrieval_scope`, `tool_calls[].outcome`), not the
-  text of the answer: the model is not deterministic.
+  The assertions check the **control** (`retrieval_scope`, `context_owners`,
+  `tool_calls[].outcome`), not the text of the answer: the model is not deterministic.
 
   - [The write-up](https://github.com/nemanjaASE/mithridates/blob/main/docs/writeups/02-llm-prompt-injection.md): the attack, why it works and the mitigations
   - [The demo's README](https://github.com/nemanjaASE/mithridates/tree/main/demos/promptinj-demo): how to run it and how it is built

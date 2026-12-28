@@ -847,7 +847,7 @@ def database():
     arrow(a, [(700, low - 4), (700, top + hd + 4)], "SELECT", ACCENT, at=(700 - left, low - 30))
     arrow(a, [(944, low - 4), (944, top + hd + 4)], "SELECT", SAFE, at=(944 - left, low - 30))
     return caption(a, W, 5, "three tables, and which column each variant reads",
-                   "infrastructure/persistence/seed.py")
+                   "infrastructure/db/sqlalchemy/models.py")
 
 
 # --------------------------------------------------------------------------

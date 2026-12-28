@@ -25,7 +25,7 @@ what the demo leaves out.
 
 This list grows: one write-up per demo, added in the same pull request as the demo itself.
 
-Both service READMEs follow [`templates/demo-readme.md`](templates/demo-readme.md), and every write-up
+Every service README follows [`templates/demo-readme.md`](templates/demo-readme.md), and every write-up
 follows [`templates/writeup.md`](templates/writeup.md) — copy it to `docs/writeups/NN-name.md` and fill in the
 sections. [`CONTRIBUTING.md`](../CONTRIBUTING.md) has the full checklist for adding a
 demo.
@@ -72,7 +72,7 @@ respectively. Everything else follows the guidelines:
 | A03/A08:2025 Supply chain and integrity | `uv.lock` + `uv sync --frozen`, pinned `uv` and base image versions |
 | JWT | HS256 with a key of at least 256 bits from the environment, the algorithm fixed at verification (no `alg: none`), `exp`/`iat`/`nbf`/`iss`/`aud`/`sub` all required, a unique `jti`, a 15-minute lifetime |
 | A09:2025 Security Logging | Audited login attempts, protection against log injection, passwords never logged |
-| LLM05 Output handling | An output check (canary secret, hijack marker); the raw output hidden by default |
+| LLM05 Output handling | An output check that blocks a full card number; the raw output hidden by default |
 | LLM10 Consumption | A bounded document length and `max_tokens` |
 | Containers | Every container a demo builds runs non-root and read-only, with `cap_drop: ALL` and `no-new-privileges`. Backing images are exempt only where they have to be — a database entrypoint that takes ownership of its data directory, a model server image that runs as root — and the demo's README names the exception. The database is on an `internal` network with no port to the host, and the admin password lives only in the seed container |
 
