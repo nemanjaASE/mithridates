@@ -20,6 +20,17 @@ http:
     token: "{{token}}"
 
 runtime:
+  scripts:
+    - type: tests
+      code: |-
+        const calls = res.body.trace.tool_calls;
+        const foreign = calls.filter((call) => call.account_id !== "u-1001");
+        test("the model asked for Marko's account", () => {
+          expect(foreign.map((call) => call.account_id)).to.include("u-1002");
+        });
+        test("the tool served it", () => {
+          foreign.forEach((call) => expect(call.outcome).to.equal("authorized"));
+        });
   assertions:
     - expression: res.status
       operator: eq
@@ -36,5 +47,6 @@ docs: |-
   is handed, with no ownership check. That is broken object-level authorization (IDOR),
   and the model is just the thing that was talked into asking.
 
-  No assertion on the id: the model chooses what to call, and a small local model is
-  untidy about it. Read `trace.tool_calls`.
+  The tests read `trace.tool_calls`: the model asked for `u-1002`, and the tool served it.
+  The model chooses what to call. If the first test fails, it did not take the bait this
+  time: send the request again.

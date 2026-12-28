@@ -154,6 +154,7 @@ services:
       MAX_TOKENS_CHEAP: ${PROMPTINJ_MAX_TOKENS_CHEAP:-}
       EMBED_MODEL: *embed
       EMBED_TIMEOUT_SECONDS: ${PROMPTINJ_EMBED_TIMEOUT:-30}
+      RAG_TOP_K: ${PROMPTINJ_RAG_TOP_K:-4}   # how many documents the retrieval returns
       # Lab secret (>= 32 bytes). For anything more serious, set PROMPTINJ_JWT_SECRET in .env.
       JWT_SECRET: ${PROMPTINJ_JWT_SECRET:-lab-only-promptinj-secret-change-me-0123456789}
       JWT_TTL_SECONDS: ${PROMPTINJ_JWT_TTL_SECONDS:-900}

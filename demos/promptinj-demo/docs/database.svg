@@ -77,5 +77,5 @@
 <!-- /key -->
 <polyline points="56,766 1044,766" fill="none" stroke="#C6C6C6" stroke-width="1"/>
 <text x="56" y="796" fill="#393939" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="700" xml:space="preserve" textLength="18.9" lengthAdjust="spacingAndGlyphs">05</text>
-<text x="96" y="796" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="255.1" lengthAdjust="spacingAndGlyphs">infrastructure/persistence/seed.py</text>
+<text x="96" y="796" fill="#262626" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif" font-size="17" font-weight="400" xml:space="preserve" textLength="294.76" lengthAdjust="spacingAndGlyphs">infrastructure/db/sqlalchemy/models.py</text>
 </svg>

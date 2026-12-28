@@ -745,7 +745,8 @@ effect of that one flaw:
   never logged.
 - **Debug output is off by default** and enabled with an environment variable. Showing the
   executed SQL or the prompt sent to the model would be an information disclosure in a real
-  application.
+  application. An exception needs a reason in the demo's README: `promptinj-demo` leaves its
+  trace on, because the trace, not the model's wording, shows whether the attack worked.
 
 </details>
 

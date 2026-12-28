@@ -12,7 +12,7 @@ class CardNumberFilter:
 
     Matches 13 to 19 digits, each optionally followed by up to two spaces, tabs, newlines,
     dots or dashes. Does not match masked numbers (`****4421`), numbers written as words,
-    or encoded or reversed numbers.
+    or encoded numbers, such as base64.
     """
 
     def inspect(self, text: str) -> str | None:
